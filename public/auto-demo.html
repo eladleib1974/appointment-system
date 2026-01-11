@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 Auto Demo - TorLi</title>
+    <link rel="icon" type="image/svg+xml" href="/logo.svg">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Heebo', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow: hidden;
+        }
+        
+        /* Phone Frame */
+        .demo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+            gap: 3rem;
+        }
+        
+        .phone-wrapper {
+            position: relative;
+        }
+        
+        .phone-frame {
+            width: 375px;
+            height: 750px;
+            background: #1a1a2e;
+            border-radius: 50px;
+            padding: 12px;
+            box-shadow: 
+                0 50px 100px rgba(0, 0, 0, 0.5),
+                inset 0 2px 10px rgba(255, 255, 255, 0.1);
+        }
+        
+        .phone-notch {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 30px;
+            background: #1a1a2e;
+            border-radius: 0 0 20px 20px;
+            z-index: 10;
+        }
+        
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            border-radius: 40px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* App Header */
+        .app-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 3rem 1.5rem 1.5rem;
+            color: white;
+            text-align: center;
+        }
+        
+        .app-header h1 {
+            font-size: 1.3rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .app-header p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+        
+        /* Progress Steps */
+        .progress-steps {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 1rem;
+            background: #f8f9fa;
+        }
+        
+        .progress-step {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ddd;
+            transition: all 0.3s ease;
+        }
+        
+        .progress-step.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transform: scale(1.2);
+        }
+        
+        .progress-step.completed {
+            background: #4CAF50;
+        }
+        
+        /* App Content */
+        .app-content {
+            padding: 1.5rem;
+            height: calc(100% - 180px);
+            overflow-y: auto;
+        }
+        
+        .step-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        /* Cards */
+        .option-card {
+            background: #fff;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .option-card:hover {
+            border-color: #667eea;
+            transform: translateX(-5px);
+        }
+        
+        .option-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        }
+        
+        .option-card.selecting {
+            animation: selectPulse 0.5s ease;
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+        }
+        
+        @keyframes selectPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        
+        .option-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        
+        .option-info h3 {
+            font-size: 1rem;
+            color: #333;
+            margin-bottom: 0.25rem;
+        }
+        
+        .option-info p {
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .option-price {
+            margin-right: auto;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        /* Calendar */
+        .mini-calendar {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1rem;
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.25rem;
+            text-align: center;
+        }
+        
+        .calendar-day-name {
+            font-size: 0.7rem;
+            color: #999;
+            padding: 0.5rem 0;
+        }
+        
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #333;
+            cursor: pointer;
+        }
+        
+        .calendar-day.disabled {
+            color: #ccc;
+        }
+        
+        .calendar-day.selected {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .calendar-day.selecting {
+            animation: selectPulse 0.5s ease;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        /* Time Slots */
+        .time-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+        }
+        
+        .time-slot {
+            padding: 0.75rem;
+            background: #f8f9fa;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+        
+        .time-slot.selected {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .time-slot.selecting {
+            animation: selectPulse 0.5s ease;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .time-slot.disabled {
+            opacity: 0.4;
+            text-decoration: line-through;
+        }
+        
+        /* Form */
+        .form-field {
+            margin-bottom: 1rem;
+        }
+        
+        .form-field label {
+            display: block;
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-field input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            font-family: 'Heebo', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-field input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-field input.typing {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+        
+        /* Summary */
+        .summary-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border-radius: 12px;
+            padding: 1rem;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            font-size: 0.9rem;
+        }
+        
+        .summary-row:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        
+        /* Confirm Button */
+        .confirm-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Heebo', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .confirm-btn.loading {
+            opacity: 0.7;
+        }
+        
+        .confirm-btn.success {
+            background: #4CAF50;
+        }
+        
+        /* Success Screen */
+        .success-screen {
+            display: none;
+            text-align: center;
+            padding: 3rem 1.5rem;
+        }
+        
+        .success-screen.active {
+            display: block;
+        }
+        
+        .success-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            animation: successBounce 0.6s ease;
+        }
+        
+        @keyframes successBounce {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+        
+        .success-screen h2 {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .success-screen p {
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+        
+        .success-details {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: right;
+        }
+        
+        .success-details p {
+            margin: 0.5rem 0;
+            font-size: 0.9rem;
+        }
+        
+        /* Info Panel */
+        .info-panel {
+            width: 400px;
+            background: rgba(26, 26, 46, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .info-panel h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .info-panel h2 .live-dot {
+            width: 12px;
+            height: 12px;
+            background: #F44336;
+            border-radius: 50%;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* Event Log */
+        .event-log {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .event-item {
+            display: flex;
+            gap: 1rem;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .event-icon {
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+        
+        .event-content {
+            flex: 1;
+        }
+        
+        .event-content strong {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .event-content span {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .event-time {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.4);
+            margin-top: 0.25rem;
+        }
+        
+        /* Controls */
+        .demo-controls {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+        
+        .control-btn {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Heebo', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .control-btn.primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .control-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .control-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Speed Control */
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        .speed-control label {
+            font-size: 0.9rem;
+        }
+        
+        .speed-control input[type="range"] {
+            flex: 1;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.2);
+            height: 6px;
+            border-radius: 3px;
+        }
+        
+        .speed-control input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        /* Cursor Animation */
+        .virtual-cursor {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            pointer-events: none;
+            z-index: 100;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            display: none;
+        }
+        
+        .virtual-cursor::before {
+            content: '👆';
+            font-size: 1.5rem;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        
+        .virtual-cursor.clicking::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            background: rgba(102, 126, 234, 0.4);
+            border-radius: 50%;
+            animation: clickRipple 0.4s ease;
+        }
+        
+        @keyframes clickRipple {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+        }
+        
+        /* Typing Cursor */
+        .typing-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background: #667eea;
+            animation: blink 0.7s infinite;
+            margin-right: 2px;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        
+        /* Step containers */
+        .step-container {
+            display: none;
+        }
+        
+        .step-container.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Responsive */
+        @media (max-width: 900px) {
+            .demo-container {
+                flex-direction: column;
+            }
+            
+            .phone-frame {
+                transform: scale(0.85);
+            }
+            
+            .info-panel {
+                width: 100%;
+                max-width: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <!-- Phone -->
+        <div class="phone-wrapper">
+            <div class="phone-frame">
+                <div class="phone-notch"></div>
+                <div class="phone-screen" id="phoneScreen">
+                    <!-- Virtual Cursor -->
+                    <div class="virtual-cursor" id="virtualCursor"></div>
+                    
+                    <!-- App Header -->
+                    <div class="app-header">
+                        <h1>💇 מספרת TorLi</h1>
+                        <p>הזמנת תור בקליק</p>
+                    </div>
+                    
+                    <!-- Progress Steps -->
+                    <div class="progress-steps">
+                        <div class="progress-step" id="progressStep1"></div>
+                        <div class="progress-step" id="progressStep2"></div>
+                        <div class="progress-step" id="progressStep3"></div>
+                        <div class="progress-step" id="progressStep4"></div>
+                        <div class="progress-step" id="progressStep5"></div>
+                        <div class="progress-step" id="progressStep6"></div>
+                    </div>
+                    
+                    <!-- App Content -->
+                    <div class="app-content" id="appContent">
+                        <!-- Step 1: Services -->
+                        <div class="step-container active" id="stepServices">
+                            <div class="step-title">💇 בחר שירות</div>
+                            
+                            <div class="option-card" id="service1">
+                                <div class="option-icon">✂️</div>
+                                <div class="option-info">
+                                    <h3>תספורת גברים</h3>
+                                    <p>30 דקות</p>
+                                </div>
+                                <div class="option-price">₪50</div>
+                            </div>
+                            
+                            <div class="option-card" id="service2">
+                                <div class="option-icon">💇</div>
+                                <div class="option-info">
+                                    <h3>תספורת + זקן</h3>
+                                    <p>45 דקות</p>
+                                </div>
+                                <div class="option-price">₪70</div>
+                            </div>
+                            
+                            <div class="option-card" id="service3">
+                                <div class="option-icon">🎨</div>
+                                <div class="option-info">
+                                    <h3>צביעה</h3>
+                                    <p>90 דקות</p>
+                                </div>
+                                <div class="option-price">₪150</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 2: Barbers -->
+                        <div class="step-container" id="stepBarbers">
+                            <div class="step-title">👨‍🦰 בחר ספר/ית</div>
+                            
+                            <div class="option-card" id="barber1">
+                                <div class="option-icon">👨‍🦰</div>
+                                <div class="option-info">
+                                    <h3>דוד הספר</h3>
+                                    <p>⭐ 4.9 | 500+ תורים</p>
+                                </div>
+                            </div>
+                            
+                            <div class="option-card" id="barber2">
+                                <div class="option-icon">👩‍🦰</div>
+                                <div class="option-info">
+                                    <h3>שרה המספרה</h3>
+                                    <p>⭐ 4.8 | 350+ תורים</p>
+                                </div>
+                            </div>
+                            
+                            <div class="option-card" id="barber3">
+                                <div class="option-icon">👨</div>
+                                <div class="option-info">
+                                    <h3>יוסי הספר</h3>
+                                    <p>⭐ 4.7 | 200+ תורים</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 3: Date -->
+                        <div class="step-container" id="stepDate">
+                            <div class="step-title">📅 בחר תאריך</div>
+                            
+                            <div class="mini-calendar">
+                                <div class="calendar-header">
+                                    <span style="font-weight: 600; color: #333;">דצמבר 2024</span>
+                                </div>
+                                <div class="calendar-grid" id="calendarGrid">
+                                    <div class="calendar-day-name">א׳</div>
+                                    <div class="calendar-day-name">ב׳</div>
+                                    <div class="calendar-day-name">ג׳</div>
+                                    <div class="calendar-day-name">ד׳</div>
+                                    <div class="calendar-day-name">ה׳</div>
+                                    <div class="calendar-day-name">ו׳</div>
+                                    <div class="calendar-day-name">ש׳</div>
+                                    
+                                    <div class="calendar-day disabled">1</div>
+                                    <div class="calendar-day disabled">2</div>
+                                    <div class="calendar-day disabled">3</div>
+                                    <div class="calendar-day disabled">4</div>
+                                    <div class="calendar-day disabled">5</div>
+                                    <div class="calendar-day disabled">6</div>
+                                    <div class="calendar-day disabled">7</div>
+                                    
+                                    <div class="calendar-day disabled">8</div>
+                                    <div class="calendar-day disabled">9</div>
+                                    <div class="calendar-day disabled">10</div>
+                                    <div class="calendar-day disabled">11</div>
+                                    <div class="calendar-day disabled">12</div>
+                                    <div class="calendar-day disabled">13</div>
+                                    <div class="calendar-day disabled">14</div>
+                                    
+                                    <div class="calendar-day disabled">15</div>
+                                    <div class="calendar-day disabled">16</div>
+                                    <div class="calendar-day disabled">17</div>
+                                    <div class="calendar-day disabled">18</div>
+                                    <div class="calendar-day disabled">19</div>
+                                    <div class="calendar-day disabled">20</div>
+                                    <div class="calendar-day disabled">21</div>
+                                    
+                                    <div class="calendar-day" id="day22">22</div>
+                                    <div class="calendar-day" id="day23">23</div>
+                                    <div class="calendar-day" id="day24">24</div>
+                                    <div class="calendar-day" id="day25">25</div>
+                                    <div class="calendar-day" id="day26">26</div>
+                                    <div class="calendar-day" id="day27">27</div>
+                                    <div class="calendar-day disabled">28</div>
+                                    
+                                    <div class="calendar-day" id="day29">29</div>
+                                    <div class="calendar-day" id="day30">30</div>
+                                    <div class="calendar-day" id="day31">31</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 4: Time -->
+                        <div class="step-container" id="stepTime">
+                            <div class="step-title">⏰ בחר שעה</div>
+                            <p style="color: #666; font-size: 0.85rem; margin-bottom: 1rem;">שעות פנויות ל-24/12</p>
+                            
+                            <div class="time-grid">
+                                <div class="time-slot disabled">09:00</div>
+                                <div class="time-slot" id="time0930">09:30</div>
+                                <div class="time-slot disabled">10:00</div>
+                                <div class="time-slot" id="time1030">10:30</div>
+                                <div class="time-slot" id="time1100">11:00</div>
+                                <div class="time-slot disabled">11:30</div>
+                                <div class="time-slot" id="time1200">12:00</div>
+                                <div class="time-slot disabled">12:30</div>
+                                <div class="time-slot" id="time1300">13:00</div>
+                                <div class="time-slot" id="time1400">14:00</div>
+                                <div class="time-slot" id="time1430">14:30</div>
+                                <div class="time-slot disabled">15:00</div>
+                                <div class="time-slot" id="time1530">15:30</div>
+                                <div class="time-slot" id="time1600">16:00</div>
+                                <div class="time-slot disabled">16:30</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 5: Customer Details -->
+                        <div class="step-container" id="stepDetails">
+                            <div class="step-title">👤 פרטי הלקוח</div>
+                            
+                            <div class="form-field">
+                                <label>שם מלא</label>
+                                <input type="text" id="inputName" placeholder="הכנס שם...">
+                            </div>
+                            
+                            <div class="form-field">
+                                <label>טלפון</label>
+                                <input type="tel" id="inputPhone" placeholder="050-1234567">
+                            </div>
+                            
+                            <div class="form-field">
+                                <label>אימייל</label>
+                                <input type="email" id="inputEmail" placeholder="email@example.com">
+                            </div>
+                        </div>
+                        
+                        <!-- Step 6: Summary -->
+                        <div class="step-container" id="stepSummary">
+                            <div class="step-title">📋 סיכום ההזמנה</div>
+                            
+                            <div class="summary-card">
+                                <div class="summary-row">
+                                    <span>💇 שירות</span>
+                                    <span id="sumService">תספורת + זקן</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>👨‍🦰 ספר</span>
+                                    <span id="sumBarber">דוד הספר</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>📅 תאריך</span>
+                                    <span id="sumDate">24/12/2024</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>⏰ שעה</span>
+                                    <span id="sumTime">14:30</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>👤 לקוח</span>
+                                    <span id="sumName">יוסי כהן</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>💰 סה"כ</span>
+                                    <span id="sumPrice">₪70</span>
+                                </div>
+                            </div>
+                            
+                            <button class="confirm-btn" id="confirmBtn">✅ אשר הזמנה</button>
+                        </div>
+                        
+                        <!-- Success Screen -->
+                        <div class="success-screen" id="successScreen">
+                            <div class="success-icon">🎉</div>
+                            <h2>התור נקבע בהצלחה!</h2>
+                            <p>מספר אישור: <strong>#TL-2024-1224</strong></p>
+                            
+                            <div class="success-details">
+                                <p>📅 יום שלישי, 24/12/2024</p>
+                                <p>⏰ 14:30</p>
+                                <p>💇 תספורת + זקן</p>
+                                <p>👨‍🦰 דוד הספר</p>
+                            </div>
+                            
+                            <div style="margin-top: 1.5rem; display: flex; gap: 0.5rem;">
+                                <div style="flex: 1; background: #25D366; color: white; padding: 0.75rem; border-radius: 8px; text-align: center; font-size: 0.9rem;">
+                                    📱 WhatsApp נשלח
+                                </div>
+                                <div style="flex: 1; background: #4A90E2; color: white; padding: 0.75rem; border-radius: 8px; text-align: center; font-size: 0.9rem;">
+                                    📧 Email נשלח
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Info Panel -->
+        <div class="info-panel">
+            <h2>
+                <span class="live-dot"></span>
+                הדגמה אוטומטית
+            </h2>
+            
+            <div class="event-log" id="eventLog">
+                <div class="event-item">
+                    <span class="event-icon">🚀</span>
+                    <div class="event-content">
+                        <strong>הדגמה מתחילה...</strong>
+                        <span>לחץ "הפעל" להתחיל</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="speed-control">
+                <label>⚡ מהירות:</label>
+                <input type="range" id="speedSlider" min="0.5" max="3" step="0.5" value="1">
+                <span id="speedValue">1x</span>
+            </div>
+            
+            <div class="demo-controls">
+                <button class="control-btn primary" id="startBtn">▶️ הפעל</button>
+                <button class="control-btn secondary" id="resetBtn" disabled>🔄 מחדש</button>
+            </div>
+            
+            <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(76, 175, 80, 0.2); border-radius: 10px; font-size: 0.85rem;">
+                <strong>💡 מה קורה בדמו:</strong>
+                <ul style="margin-top: 0.5rem; padding-right: 1rem; line-height: 1.8;">
+                    <li>בחירת שירות אוטומטית</li>
+                    <li>בחירת ספר</li>
+                    <li>בחירת תאריך מהיומן</li>
+                    <li>בחירת שעה פנויה</li>
+                    <li>מילוי פרטי לקוח (עם הקלדה)</li>
+                    <li>אישור ויצירת התור</li>
+                    <li>שליחת הודעות אוטומטית</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Demo Configuration
+        let speed = 1;
+        let isRunning = false;
+        
+        // Random Data Pools
+        const customerNames = [
+            'יוסי כהן', 'דני לוי', 'משה ישראלי', 'אבי גולן', 'רון שמש',
+            'עמית ברק', 'גיל אדרי', 'תום חזן', 'איתי פרץ', 'נועם דהן',
+            'אורי מזרחי', 'ליאור בן דוד', 'שי אלון', 'ניר כץ', 'עידו רוזן'
+        ];
+        
+        const services = [
+            { id: 'service1', name: 'תספורת גברים', price: '₪50', duration: '30 דקות' },
+            { id: 'service2', name: 'תספורת + זקן', price: '₪70', duration: '45 דקות' },
+            { id: 'service3', name: 'צביעה', price: '₪150', duration: '90 דקות' }
+        ];
+        
+        const barbers = [
+            { id: 'barber1', name: 'דוד הספר', rating: '4.9' },
+            { id: 'barber2', name: 'שרה המספרה', rating: '4.8' },
+            { id: 'barber3', name: 'יוסי הספר', rating: '4.7' }
+        ];
+        
+        const availableDays = ['day22', 'day23', 'day24', 'day25', 'day26', 'day27', 'day29', 'day30', 'day31'];
+        const availableTimes = ['time0930', 'time1030', 'time1100', 'time1200', 'time1300', 'time1400', 'time1430', 'time1530', 'time1600'];
+        
+        // Current random selections
+        let currentDemo = {};
+        
+        // Generate random data for this run
+        function generateRandomData() {
+            const name = customerNames[Math.floor(Math.random() * customerNames.length)];
+            const phone = '05' + Math.floor(Math.random() * 10) + '-' + Math.floor(1000000 + Math.random() * 9000000);
+            const service = services[Math.floor(Math.random() * services.length)];
+            const barber = barbers[Math.floor(Math.random() * barbers.length)];
+            const day = availableDays[Math.floor(Math.random() * availableDays.length)];
+            const time = availableTimes[Math.floor(Math.random() * availableTimes.length)];
+            
+            const dayNum = day.replace('day', '');
+            const timeStr = document.getElementById(time)?.textContent || '14:30';
+            
+            currentDemo = {
+                name,
+                phone,
+                email: 'eladleib1974@gmail.com',
+                service,
+                barber,
+                day,
+                dayNum,
+                time,
+                timeStr
+            };
+            
+            console.log('Generated random demo:', currentDemo);
+        }
+        
+        // Elements
+        const cursor = document.getElementById('virtualCursor');
+        const eventLog = document.getElementById('eventLog');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const speedSlider = document.getElementById('speedSlider');
+        const speedValue = document.getElementById('speedValue');
+        
+        // Speed control
+        speedSlider.addEventListener('input', () => {
+            speed = parseFloat(speedSlider.value);
+            speedValue.textContent = speed + 'x';
+        });
+        
+        // Add event to log
+        function addEvent(icon, title, description) {
+            const event = document.createElement('div');
+            event.className = 'event-item';
+            event.innerHTML = `
+                <span class="event-icon">${icon}</span>
+                <div class="event-content">
+                    <strong>${title}</strong>
+                    <span>${description}</span>
+                    <div class="event-time">${new Date().toLocaleTimeString('he-IL')}</div>
+                </div>
+            `;
+            eventLog.insertBefore(event, eventLog.firstChild);
+        }
+        
+        // Wait function
+        function wait(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms / speed));
+        }
+        
+        // Move cursor to element
+        async function moveCursor(element) {
+            cursor.style.display = 'block';
+            const rect = element.getBoundingClientRect();
+            const screenRect = document.getElementById('phoneScreen').getBoundingClientRect();
+            
+            cursor.style.left = (rect.left - screenRect.left + rect.width / 2) + 'px';
+            cursor.style.top = (rect.top - screenRect.top + rect.height / 2) + 'px';
+            
+            await wait(500);
+        }
+        
+        // Click effect
+        async function clickElement(element) {
+            cursor.classList.add('clicking');
+            await wait(200);
+            cursor.classList.remove('clicking');
+        }
+        
+        // Select option
+        async function selectOption(element, eventIcon, eventTitle, eventDesc) {
+            await moveCursor(element);
+            await clickElement(element);
+            
+            element.classList.add('selecting');
+            await wait(300);
+            element.classList.remove('selecting');
+            element.classList.add('selected');
+            
+            addEvent(eventIcon, eventTitle, eventDesc);
+            await wait(800);
+        }
+        
+        // Type text
+        async function typeText(input, text) {
+            input.classList.add('typing');
+            input.focus();
+            
+            for (let i = 0; i < text.length; i++) {
+                input.value = text.substring(0, i + 1);
+                await wait(50);
+            }
+            
+            input.classList.remove('typing');
+            await wait(300);
+        }
+        
+        // Update progress
+        function updateProgress(step) {
+            for (let i = 1; i <= 6; i++) {
+                const el = document.getElementById(`progressStep${i}`);
+                el.classList.remove('active', 'completed');
+                if (i < step) {
+                    el.classList.add('completed');
+                } else if (i === step) {
+                    el.classList.add('active');
+                }
+            }
+        }
+        
+        // Show step
+        function showStep(stepId) {
+            document.querySelectorAll('.step-container').forEach(s => s.classList.remove('active'));
+            document.getElementById(stepId).classList.add('active');
+        }
+        
+        // Main Demo Sequence
+        async function runDemo() {
+            isRunning = true;
+            startBtn.disabled = true;
+            resetBtn.disabled = true;
+            
+            // Generate fresh random data
+            generateRandomData();
+            
+            const confirmationId = 'TL-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+            
+            addEvent('🎬', 'הדגמה התחילה', `לקוח: ${currentDemo.name}`);
+            
+            // Step 1: Select Service
+            updateProgress(1);
+            addEvent('📍', 'שלב 1', 'בחירת שירות');
+            await wait(1000);
+            
+            await selectOption(
+                document.getElementById(currentDemo.service.id),
+                '💇',
+                'נבחר שירות',
+                `${currentDemo.service.name} - ${currentDemo.service.price}`
+            );
+            
+            await wait(500);
+            
+            // Step 2: Select Barber
+            showStep('stepBarbers');
+            updateProgress(2);
+            addEvent('📍', 'שלב 2', 'בחירת ספר/ית');
+            await wait(800);
+            
+            await selectOption(
+                document.getElementById(currentDemo.barber.id),
+                '👨‍🦰',
+                'נבחר ספר',
+                `${currentDemo.barber.name} ⭐ ${currentDemo.barber.rating}`
+            );
+            
+            await wait(500);
+            
+            // Step 3: Select Date
+            showStep('stepDate');
+            updateProgress(3);
+            addEvent('📍', 'שלב 3', 'בחירת תאריך');
+            await wait(800);
+            
+            await selectOption(
+                document.getElementById(currentDemo.day),
+                '📅',
+                'נבחר תאריך',
+                `${currentDemo.dayNum}/12/2024`
+            );
+            
+            await wait(500);
+            
+            // Step 4: Select Time
+            showStep('stepTime');
+            updateProgress(4);
+            addEvent('📍', 'שלב 4', 'בחירת שעה');
+            
+            // Update the time step subtitle
+            document.querySelector('#stepTime p').textContent = `שעות פנויות ל-${currentDemo.dayNum}/12`;
+            await wait(800);
+            
+            await selectOption(
+                document.getElementById(currentDemo.time),
+                '⏰',
+                'נבחרה שעה',
+                currentDemo.timeStr
+            );
+            
+            await wait(500);
+            
+            // Step 5: Customer Details
+            showStep('stepDetails');
+            updateProgress(5);
+            addEvent('📍', 'שלב 5', 'הזנת פרטי לקוח');
+            await wait(800);
+            
+            const nameInput = document.getElementById('inputName');
+            const phoneInput = document.getElementById('inputPhone');
+            const emailInput = document.getElementById('inputEmail');
+            
+            await moveCursor(nameInput);
+            await clickElement(nameInput);
+            addEvent('⌨️', 'מקליד שם', currentDemo.name);
+            await typeText(nameInput, currentDemo.name);
+            
+            await moveCursor(phoneInput);
+            await clickElement(phoneInput);
+            addEvent('⌨️', 'מקליד טלפון', currentDemo.phone);
+            await typeText(phoneInput, currentDemo.phone);
+            
+            await moveCursor(emailInput);
+            await clickElement(emailInput);
+            addEvent('⌨️', 'מקליד אימייל', currentDemo.email);
+            await typeText(emailInput, currentDemo.email);
+            
+            await wait(500);
+            
+            // Update summary with random data
+            document.getElementById('sumService').textContent = currentDemo.service.name;
+            document.getElementById('sumBarber').textContent = currentDemo.barber.name;
+            document.getElementById('sumDate').textContent = `${currentDemo.dayNum}/12/2024`;
+            document.getElementById('sumTime').textContent = currentDemo.timeStr;
+            document.getElementById('sumName').textContent = currentDemo.name;
+            document.getElementById('sumPrice').textContent = currentDemo.service.price;
+            
+            // Step 6: Summary & Confirm
+            showStep('stepSummary');
+            updateProgress(6);
+            addEvent('📍', 'שלב 6', 'סיכום ואישור');
+            await wait(1000);
+            
+            // Click confirm button
+            const confirmBtn = document.getElementById('confirmBtn');
+            await moveCursor(confirmBtn);
+            await clickElement(confirmBtn);
+            
+            confirmBtn.textContent = '⏳ שולח...';
+            confirmBtn.classList.add('loading');
+            addEvent('🔄', 'שולח בקשה', 'POST /api/appointments');
+            
+            // Actually create the booking
+            await createRealBooking();
+            
+            await wait(1500);
+            
+            confirmBtn.textContent = '✅ נשלח!';
+            confirmBtn.classList.remove('loading');
+            confirmBtn.classList.add('success');
+            
+            addEvent('✅', 'תור נוצר!', `מספר אישור: #${confirmationId}`);
+            
+            await wait(800);
+            
+            // Update success screen
+            document.querySelector('#successScreen p strong').textContent = '#' + confirmationId;
+            document.querySelector('#successScreen .success-details').innerHTML = `
+                <p>📅 ${currentDemo.dayNum}/12/2024</p>
+                <p>⏰ ${currentDemo.timeStr}</p>
+                <p>💇 ${currentDemo.service.name}</p>
+                <p>👨‍🦰 ${currentDemo.barber.name}</p>
+                <p>👤 ${currentDemo.name}</p>
+            `;
+            
+            // Show success screen
+            showStep('stepSummary');
+            document.getElementById('stepSummary').style.display = 'none';
+            document.getElementById('successScreen').classList.add('active');
+            
+            addEvent('📱', 'WhatsApp נשלח', `ללקוח: ${currentDemo.phone}`);
+            await wait(500);
+            addEvent('📧', 'Email נשלח', `ל: ${currentDemo.email}`);
+            await wait(500);
+            addEvent('🔔', 'הודעה לספר', `${currentDemo.barber.name} קיבל/ה התראה`);
+            await wait(500);
+            addEvent('📊', 'עדכון מערכת', 'התור נוסף ללוח הבקרה');
+            
+            cursor.style.display = 'none';
+            
+            await wait(1000);
+            addEvent('🎉', 'הדגמה הסתיימה!', 'לחץ "מחדש" להפעלה נוספת עם נתונים חדשים');
+            
+            resetBtn.disabled = false;
+            isRunning = false;
+        }
+        
+        // Reset Demo
+        function resetDemo() {
+            // Reset all selections
+            document.querySelectorAll('.option-card, .calendar-day, .time-slot').forEach(el => {
+                el.classList.remove('selected', 'selecting');
+            });
+            
+            // Reset inputs
+            document.getElementById('inputName').value = '';
+            document.getElementById('inputPhone').value = '';
+            document.getElementById('inputEmail').value = '';
+            
+            // Reset button
+            const confirmBtn = document.getElementById('confirmBtn');
+            confirmBtn.textContent = '✅ אשר הזמנה';
+            confirmBtn.classList.remove('loading', 'success');
+            
+            // Reset screens
+            document.getElementById('successScreen').classList.remove('active');
+            document.getElementById('stepSummary').style.display = '';
+            
+            // Reset to first step
+            showStep('stepServices');
+            updateProgress(1);
+            
+            // Reset progress
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById(`progressStep${i}`).classList.remove('active', 'completed');
+            }
+            
+            // Clear events and show next random customer
+            generateRandomData();
+            eventLog.innerHTML = `
+                <div class="event-item">
+                    <span class="event-icon">🎲</span>
+                    <div class="event-content">
+                        <strong>לקוח הבא: ${currentDemo.name}</strong>
+                        <span>שירות: ${currentDemo.service.name} | ספר: ${currentDemo.barber.name}</span>
+                    </div>
+                </div>
+                <div class="event-item">
+                    <span class="event-icon">🚀</span>
+                    <div class="event-content">
+                        <strong>מוכן להדגמה חדשה</strong>
+                        <span>לחץ "הפעל" להתחיל עם נתונים אקראיים</span>
+                    </div>
+                </div>
+            `;
+            
+            cursor.style.display = 'none';
+            startBtn.disabled = false;
+            resetBtn.disabled = true;
+        }
+        
+        // Event Listeners
+        startBtn.addEventListener('click', runDemo);
+        resetBtn.addEventListener('click', resetDemo);
+        
+        // Initialize with random preview
+        document.addEventListener('DOMContentLoaded', () => {
+            generateRandomData();
+            eventLog.innerHTML = `
+                <div class="event-item">
+                    <span class="event-icon">🎲</span>
+                    <div class="event-content">
+                        <strong>לקוח הבא: ${currentDemo.name}</strong>
+                        <span>שירות: ${currentDemo.service.name} | ספר: ${currentDemo.barber.name}</span>
+                    </div>
+                </div>
+                <div class="event-item">
+                    <span class="event-icon">🚀</span>
+                    <div class="event-content">
+                        <strong>מוכן להדגמה</strong>
+                        <span>לחץ "הפעל" להתחיל</span>
+                    </div>
+                </div>
+            `;
+        });
+        
+        // Also make API call with random data
+        async function createRealBooking() {
+            try {
+                const barberId = parseInt(currentDemo.barber.id.replace('barber', ''));
+                const serviceId = parseInt(currentDemo.service.id.replace('service', ''));
+                const priceNum = parseInt(currentDemo.service.price.replace('₪', ''));
+                const durationMap = { 'service1': 30, 'service2': 45, 'service3': 90 };
+                
+                const response = await fetch('/api/appointments', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        shop_id: 1,
+                        barber_id: barberId,
+                        barber_name: currentDemo.barber.name,
+                        service_id: serviceId,
+                        service_name: currentDemo.service.name,
+                        customer_name: currentDemo.name + ' (דמו)',
+                        customer_phone: currentDemo.phone.replace('-', ''),
+                        customer_email: currentDemo.email,
+                        date: `2024-12-${currentDemo.dayNum}`,
+                        time: currentDemo.timeStr,
+                        duration: durationMap[currentDemo.service.id] || 30,
+                        price: priceNum,
+                        notes: 'נוצר מהדגמה אוטומטית - ' + new Date().toLocaleString('he-IL')
+                    })
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('Real booking created!', result);
+                    addEvent('💾', 'נשמר בDB', `ID: ${result.id || result.appointment_id || 'OK'}`);
+                }
+            } catch (e) {
+                console.log('Demo mode - API not available');
+            }
+        }
+    </script>
+</body>
+</html>
+

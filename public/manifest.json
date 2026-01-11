@@ -1,0 +1,61 @@
+{
+  "name": "תורים - מערכת ניהול תורים חכמה",
+  "short_name": "תורים",
+  "description": "מערכת תורים חכמה לעסקים - הזמנות אוטומטיות, תזכורות WhatsApp, סנכרון יומן ועוד",
+  "start_url": "/modern-admin.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#667eea",
+  "orientation": "portrait-primary",
+  "lang": "he",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.svg",
+      "sizes": "96x96",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/logo.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/logo.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ],
+  "categories": ["business", "productivity"],
+  "screenshots": [
+    {
+      "src": "/logo.svg",
+      "sizes": "1280x720",
+      "type": "image/svg+xml",
+      "form_factor": "wide",
+      "label": "מערכת תורים חכמה"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "הזמן תור",
+      "short_name": "תור חדש",
+      "description": "קביעת תור חדש",
+      "url": "/modern-book.html?shopId=1",
+      "icons": [{ "src": "/logo.svg", "sizes": "96x96" }]
+    },
+    {
+      "name": "לוח בקרה",
+      "short_name": "ניהול",
+      "description": "צפייה בתורים וניהול",
+      "url": "/modern-admin.html",
+      "icons": [{ "src": "/logo.svg", "sizes": "96x96" }]
+    }
+  ]
+}

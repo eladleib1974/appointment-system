@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💰 מחירים | TorLi</title>
+    
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0f0c29">
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #667eea;
+            --primary-dark: #764ba2;
+            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.6);
+            --success: #4CAF50;
+        }
+        
+        body {
+            font-family: 'Heebo', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            color: var(--text);
+        }
+        
+        /* Header */
+        .header {
+            padding: 1rem 2rem;
+            background: rgba(15, 12, 41, 0.9);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--text);
+        }
+        
+        .logo img {
+            width: 40px;
+            height: 40px;
+        }
+        
+        .logo span {
+            font-size: 1.3rem;
+            font-weight: 800;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+        
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+        
+        .nav-links a:hover {
+            color: var(--text);
+        }
+        
+        .nav-btn {
+            padding: 0.75rem 1.5rem;
+            background: var(--gradient);
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+        }
+        
+        .hero h1 span {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+        
+        /* Billing Toggle */
+        .billing-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+        
+        .billing-toggle span {
+            font-size: 1rem;
+            color: var(--text-muted);
+        }
+        
+        .billing-toggle span.active {
+            color: var(--text);
+            font-weight: 600;
+        }
+        
+        .toggle-switch {
+            width: 60px;
+            height: 32px;
+            background: var(--bg-card);
+            border-radius: 50px;
+            position: relative;
+            cursor: pointer;
+            border: 1px solid var(--border);
+        }
+        
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            background: var(--gradient);
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s ease;
+        }
+        
+        .toggle-switch.yearly::after {
+            left: 30px;
+        }
+        
+        .save-badge {
+            background: rgba(76, 175, 80, 0.2);
+            color: var(--success);
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        /* Pricing Grid */
+        .pricing-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem 4rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .pricing-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .pricing-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+        
+        .pricing-card.popular {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: var(--primary);
+        }
+        
+        .popular-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--gradient);
+            padding: 0.35rem 1rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        
+        .plan-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .plan-name {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+        
+        .plan-desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .plan-price {
+            margin-bottom: 1.5rem;
+        }
+        
+        .price-value {
+            font-size: 3rem;
+            font-weight: 900;
+        }
+        
+        .price-period {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        
+        .plan-features {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+        
+        .plan-features li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.95rem;
+        }
+        
+        .plan-features li:last-child {
+            border-bottom: none;
+        }
+        
+        .plan-features li.disabled {
+            opacity: 0.4;
+            text-decoration: line-through;
+        }
+        
+        .feature-icon {
+            color: var(--success);
+        }
+        
+        .plan-btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Heebo', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+        
+        .plan-btn.primary {
+            background: var(--gradient);
+            color: white;
+        }
+        
+        .plan-btn.secondary {
+            background: var(--bg-card);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        
+        .plan-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        /* FAQ */
+        .faq {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+        
+        .faq h2 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .faq-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+        
+        .faq-question {
+            width: 100%;
+            padding: 1.25rem;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-family: 'Heebo', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: right;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .faq-question::after {
+            content: '+';
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .faq-item.open .faq-question::after {
+            transform: rotate(45deg);
+        }
+        
+        .faq-answer {
+            padding: 0 1.25rem;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            color: var(--text-muted);
+        }
+        
+        .faq-item.open .faq-answer {
+            padding: 0 1.25rem 1.25rem;
+            max-height: 200px;
+        }
+        
+        /* CTA */
+        .cta {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: rgba(102, 126, 234, 0.1);
+        }
+        
+        .cta h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        
+        .cta p {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+        
+        .cta-btn {
+            padding: 1rem 2.5rem;
+            background: var(--gradient);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-family: 'Heebo', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <a href="/" class="logo">
+                <img src="/logo.svg" alt="TorLi">
+                <span>TorLi</span>
+            </a>
+            <nav class="nav-links">
+                <a href="/#features">תכונות</a>
+                <a href="/pricing.html">מחירים</a>
+                <a href="/login.html">כניסה</a>
+                <a href="/onboarding.html" class="nav-btn">התחל חינם</a>
+            </nav>
+        </div>
+    </header>
+    
+    <!-- Hero -->
+    <section class="hero">
+        <h1>תוכניות <span>ומחירים</span></h1>
+        <p>בחר את התוכנית המתאימה לעסק שלך. התחל חינם ושדרג בכל עת.</p>
+        
+        <div class="billing-toggle">
+            <span class="active" id="monthlyLabel">חודשי</span>
+            <div class="toggle-switch" id="billingToggle"></div>
+            <span id="yearlyLabel">שנתי</span>
+            <span class="save-badge">חסוך 20%</span>
+        </div>
+    </section>
+    
+    <!-- Pricing -->
+    <section class="pricing-grid">
+        <!-- Free -->
+        <div class="pricing-card">
+            <div class="plan-icon">🆓</div>
+            <h3 class="plan-name">חינם</h3>
+            <p class="plan-desc">לעסקים קטנים שמתחילים</p>
+            <div class="plan-price">
+                <span class="price-value">₪0</span>
+                <span class="price-period">/ חודש</span>
+            </div>
+            <ul class="plan-features">
+                <li><span class="feature-icon">✅</span> עד 50 תורים בחודש</li>
+                <li><span class="feature-icon">✅</span> לוח שנה בסיסי</li>
+                <li><span class="feature-icon">✅</span> דף הזמנה ללקוחות</li>
+                <li class="disabled"><span class="feature-icon">❌</span> תזכורות אוטומטיות</li>
+                <li class="disabled"><span class="feature-icon">❌</span> ניהול צוות</li>
+                <li class="disabled"><span class="feature-icon">❌</span> דוחות ואנליטיקס</li>
+            </ul>
+            <a href="/onboarding.html" class="plan-btn secondary">התחל חינם</a>
+        </div>
+        
+        <!-- Basic -->
+        <div class="pricing-card">
+            <div class="plan-icon">🚀</div>
+            <h3 class="plan-name">בסיסי</h3>
+            <p class="plan-desc">לעסקים בצמיחה</p>
+            <div class="plan-price">
+                <span class="price-value" data-monthly="99" data-yearly="79">₪99</span>
+                <span class="price-period">/ חודש</span>
+            </div>
+            <ul class="plan-features">
+                <li><span class="feature-icon">✅</span> תורים ללא הגבלה</li>
+                <li><span class="feature-icon">✅</span> תזכורות SMS + Email</li>
+                <li><span class="feature-icon">✅</span> עד 3 אנשי צוות</li>
+                <li><span class="feature-icon">✅</span> דוחות בסיסיים</li>
+                <li class="disabled"><span class="feature-icon">❌</span> WhatsApp</li>
+                <li class="disabled"><span class="feature-icon">❌</span> אינטגרציות</li>
+            </ul>
+            <a href="/onboarding.html" class="plan-btn secondary">התחל עכשיו</a>
+        </div>
+        
+        <!-- Pro -->
+        <div class="pricing-card popular">
+            <div class="popular-badge">🔥 הכי פופולרי</div>
+            <div class="plan-icon">⭐</div>
+            <h3 class="plan-name">מקצועי</h3>
+            <p class="plan-desc">לעסקים מבוססים</p>
+            <div class="plan-price">
+                <span class="price-value" data-monthly="199" data-yearly="159">₪199</span>
+                <span class="price-period">/ חודש</span>
+            </div>
+            <ul class="plan-features">
+                <li><span class="feature-icon">✅</span> הכל בבסיסי</li>
+                <li><span class="feature-icon">✅</span> תזכורות WhatsApp</li>
+                <li><span class="feature-icon">✅</span> עד 10 אנשי צוות</li>
+                <li><span class="feature-icon">✅</span> דוחות מתקדמים</li>
+                <li><span class="feature-icon">✅</span> Google Calendar</li>
+                <li><span class="feature-icon">✅</span> תמיכה בעדיפות</li>
+            </ul>
+            <a href="/onboarding.html" class="plan-btn primary">התחל עכשיו</a>
+        </div>
+        
+        <!-- Enterprise -->
+        <div class="pricing-card">
+            <div class="plan-icon">🏢</div>
+            <h3 class="plan-name">ארגוני</h3>
+            <p class="plan-desc">לרשתות וארגונים</p>
+            <div class="plan-price">
+                <span class="price-value">צור קשר</span>
+                <span class="price-period"></span>
+            </div>
+            <ul class="plan-features">
+                <li><span class="feature-icon">✅</span> הכל במקצועי</li>
+                <li><span class="feature-icon">✅</span> סניפים ללא הגבלה</li>
+                <li><span class="feature-icon">✅</span> צוות ללא הגבלה</li>
+                <li><span class="feature-icon">✅</span> API מלא</li>
+                <li><span class="feature-icon">✅</span> מנהל חשבון אישי</li>
+                <li><span class="feature-icon">✅</span> SLA מובטח</li>
+            </ul>
+            <a href="mailto:contact@torli.io" class="plan-btn secondary">צור קשר</a>
+        </div>
+    </section>
+    
+    <!-- FAQ -->
+    <section class="faq">
+        <h2>שאלות נפוצות</h2>
+        
+        <div class="faq-item">
+            <button class="faq-question">האם יש התחייבות?</button>
+            <div class="faq-answer">
+                לא! אין התחייבות. אפשר לבטל בכל עת ללא קנסות. המנוי מתחדש אוטומטית אבל תמיד אפשר לבטל.
+            </div>
+        </div>
+        
+        <div class="faq-item">
+            <button class="faq-question">איך עובדות התזכורות?</button>
+            <div class="faq-answer">
+                המערכת שולחת תזכורות אוטומטיות 24 שעות לפני התור ושעתיים לפני. אפשר להתאים את התזמון והתוכן.
+            </div>
+        </div>
+        
+        <div class="faq-item">
+            <button class="faq-question">האם אפשר לשדרג/לשנמך תוכנית?</button>
+            <div class="faq-answer">
+                כן! אפשר לשנות תוכנית בכל עת. השינוי נכנס לתוקף מיד וההפרש יחושב באופן יחסי.
+            </div>
+        </div>
+        
+        <div class="faq-item">
+            <button class="faq-question">איזה אמצעי תשלום מקבלים?</button>
+            <div class="faq-answer">
+                אנחנו מקבלים כרטיסי אשראי (ויזה, מאסטרקארד, אמריקן אקספרס), PayPal, והעברה בנקאית לתוכניות ארגוניות.
+            </div>
+        </div>
+    </section>
+    
+    <!-- CTA -->
+    <section class="cta">
+        <h2>מוכנים להתחיל?</h2>
+        <p>הצטרפו לאלפי עסקים שכבר משתמשים ב-TorLi</p>
+        <a href="/onboarding.html" class="cta-btn">🚀 התחל חינם - בלי כרטיס אשראי</a>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2024 TorLi. כל הזכויות שמורות.</p>
+    </footer>
+    
+    <script>
+        // Billing toggle
+        const toggle = document.getElementById('billingToggle');
+        const monthlyLabel = document.getElementById('monthlyLabel');
+        const yearlyLabel = document.getElementById('yearlyLabel');
+        let isYearly = false;
+        
+        toggle.addEventListener('click', () => {
+            isYearly = !isYearly;
+            toggle.classList.toggle('yearly', isYearly);
+            monthlyLabel.classList.toggle('active', !isYearly);
+            yearlyLabel.classList.toggle('active', isYearly);
+            
+            document.querySelectorAll('.price-value').forEach(el => {
+                if (el.dataset.monthly && el.dataset.yearly) {
+                    el.textContent = '₪' + (isYearly ? el.dataset.yearly : el.dataset.monthly);
+                }
+            });
+        });
+        
+        // FAQ accordion
+        document.querySelectorAll('.faq-question').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const item = btn.parentElement;
+                document.querySelectorAll('.faq-item').forEach(i => {
+                    if (i !== item) i.classList.remove('open');
+                });
+                item.classList.toggle('open');
+            });
+        });
+    </script>
+</body>
+</html>

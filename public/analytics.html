@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>דוחות ואנליטיקות - מערכת תורים חכמה</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: #1e293b;
+            padding: 1.5rem;
+            border-left: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 2rem;
+            display: block;
+            text-decoration: none;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1rem;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.05);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+            color: #667eea;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 1.75rem;
+        }
+
+        .date-filter {
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(255,255,255,0.05);
+            padding: 4px;
+            border-radius: 10px;
+        }
+
+        .date-btn {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .date-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--card-color, #667eea), transparent);
+            opacity: 0.1;
+            transform: translate(30%, -30%);
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .stat-trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 50px;
+        }
+
+        .trend-up {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .trend-down {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        /* Line Chart Simulation */
+        .line-chart {
+            height: 250px;
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            padding: 1rem 0;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(to top, #667eea, rgba(102, 126, 234, 0.3));
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .chart-bar:hover {
+            background: linear-gradient(to top, #764ba2, rgba(118, 75, 162, 0.3));
+        }
+
+        .chart-bar span {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            color: #94a3b8;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .chart-bar:hover span {
+            opacity: 1;
+        }
+
+        /* Pie Chart Simulation */
+        .pie-chart {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+            border-radius: 50%;
+            background: conic-gradient(
+                #667eea 0% 45%,
+                #764ba2 45% 75%,
+                #10b981 75% 90%,
+                #f59e0b 90% 100%
+            );
+            position: relative;
+        }
+
+        .pie-chart::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60%;
+            height: 60%;
+            background: #1e293b;
+            border-radius: 50%;
+        }
+
+        .pie-legend {
+            margin-top: 1.5rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        .legend-label {
+            flex: 1;
+            color: #94a3b8;
+        }
+
+        .legend-value {
+            font-weight: 600;
+        }
+
+        /* Table */
+        .table-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: right;
+            padding: 1rem;
+            color: #64748b;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .staff-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .staff-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .rating {
+            color: #f59e0b;
+        }
+
+        /* Heatmap */
+        .heatmap-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .heatmap {
+            display: grid;
+            grid-template-columns: auto repeat(7, 1fr);
+            gap: 4px;
+            margin-top: 1rem;
+        }
+
+        .heatmap-cell {
+            height: 30px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+        }
+
+        .heatmap-header {
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .heat-0 { background: rgba(102, 126, 234, 0.05); }
+        .heat-1 { background: rgba(102, 126, 234, 0.2); }
+        .heat-2 { background: rgba(102, 126, 234, 0.4); }
+        .heat-3 { background: rgba(102, 126, 234, 0.6); }
+        .heat-4 { background: rgba(102, 126, 234, 0.8); color: white; }
+
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <a href="modern-admin.html" class="logo" style="display: flex; align-items: center; gap: 0.5rem; text-decoration: none;">
+                <img src="/logo.svg" alt="לוגו" style="width: 28px; height: 28px;">
+                <span>מערכת תורים</span>
+            </a>
+
+            <nav>
+                <a href="modern-admin.html" class="nav-item">
+                    <span>🏠</span> לוח בקרה
+                </a>
+                <a href="analytics.html" class="nav-item active">
+                    <span>📊</span> דוחות
+                </a>
+                <a href="modern-staff.html" class="nav-item">
+                    <span>👥</span> צוות
+                </a>
+                <a href="modern-book.html" class="nav-item">
+                    <span>📅</span> הזמנות
+                </a>
+                <a href="pricing.html" class="nav-item">
+                    <span>💎</span> שדרוג
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="header">
+                <h1>📊 דוחות ואנליטיקות</h1>
+                <div class="date-filter">
+                    <button class="date-btn" onclick="setDateRange('week')">שבוע</button>
+                    <button class="date-btn active" onclick="setDateRange('month')">חודש</button>
+                    <button class="date-btn" onclick="setDateRange('year')">שנה</button>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card" style="--card-color: #667eea">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-value" id="totalBookings">127</div>
+                    <div class="stat-label">סה"כ תורים</div>
+                    <span class="stat-trend trend-up">↑ 12% מהחודש שעבר</span>
+                </div>
+
+                <div class="stat-card" style="--card-color: #10b981">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-value" id="revenue">₪12,450</div>
+                    <div class="stat-label">הכנסות משוערות</div>
+                    <span class="stat-trend trend-up">↑ 8% מהחודש שעבר</span>
+                </div>
+
+                <div class="stat-card" style="--card-color: #f59e0b">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-value" id="newCustomers">34</div>
+                    <div class="stat-label">לקוחות חדשים</div>
+                    <span class="stat-trend trend-up">↑ 23% מהחודש שעבר</span>
+                </div>
+
+                <div class="stat-card" style="--card-color: #ef4444">
+                    <div class="stat-icon">❌</div>
+                    <div class="stat-value" id="noShows">5%</div>
+                    <div class="stat-label">אחוז ביטולים</div>
+                    <span class="stat-trend trend-down">↓ 3% מהחודש שעבר</span>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">📈 תורים לפי יום</h3>
+                    </div>
+                    <div class="line-chart" id="bookingsChart">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">🥧 חלוקה לפי שירות</h3>
+                    </div>
+                    <div class="pie-chart"></div>
+                    <div class="pie-legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #667eea"></div>
+                            <span class="legend-label">תספורת גברים</span>
+                            <span class="legend-value">45%</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #764ba2"></div>
+                            <span class="legend-label">תספורת + זקן</span>
+                            <span class="legend-value">30%</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #10b981"></div>
+                            <span class="legend-label">צביעה</span>
+                            <span class="legend-value">15%</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #f59e0b"></div>
+                            <span class="legend-label">אחר</span>
+                            <span class="legend-value">10%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Staff Performance -->
+            <div class="table-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">👥 ביצועי צוות</h3>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>עובד</th>
+                            <th>תורים</th>
+                            <th>הכנסות</th>
+                            <th>לקוחות חוזרים</th>
+                            <th>דירוג</th>
+                        </tr>
+                    </thead>
+                    <tbody id="staffTable">
+                        <tr>
+                            <td>
+                                <div class="staff-cell">
+                                    <div class="staff-avatar">א</div>
+                                    <span>אלעד</span>
+                                </div>
+                            </td>
+                            <td>45</td>
+                            <td>₪4,500</td>
+                            <td>78%</td>
+                            <td class="rating">⭐ 4.9</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="staff-cell">
+                                    <div class="staff-avatar">י</div>
+                                    <span>יוסי</span>
+                                </div>
+                            </td>
+                            <td>38</td>
+                            <td>₪3,800</td>
+                            <td>65%</td>
+                            <td class="rating">⭐ 4.7</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="staff-cell">
+                                    <div class="staff-avatar">ד</div>
+                                    <span>דני</span>
+                                </div>
+                            </td>
+                            <td>44</td>
+                            <td>₪4,150</td>
+                            <td>72%</td>
+                            <td class="rating">⭐ 4.8</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Heatmap -->
+            <div class="heatmap-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">🔥 שעות עמוסות</h3>
+                </div>
+                <div class="heatmap" id="heatmap">
+                    <!-- Generated by JS -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Generate bar chart
+        function generateBarChart() {
+            const chart = document.getElementById('bookingsChart');
+            const days = ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'];
+            const values = [18, 25, 22, 30, 28, 12, 5];
+            const maxValue = Math.max(...values);
+
+            chart.innerHTML = values.map((val, i) => `
+                <div class="chart-bar" style="height: ${(val / maxValue) * 100}%">
+                    <span>${val}</span>
+                </div>
+            `).join('');
+        }
+
+        // Generate heatmap
+        function generateHeatmap() {
+            const heatmap = document.getElementById('heatmap');
+            const days = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'];
+            const hours = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
+            
+            // Header row
+            let html = days.map(d => `<div class="heatmap-cell heatmap-header">${d}</div>`).join('');
+
+            // Data rows
+            hours.forEach(hour => {
+                html += `<div class="heatmap-cell heatmap-header">${hour}</div>`;
+                for (let d = 0; d < 7; d++) {
+                    const heat = Math.floor(Math.random() * 5);
+                    html += `<div class="heatmap-cell heat-${heat}"></div>`;
+                }
+            });
+
+            heatmap.innerHTML = html;
+        }
+
+        // Date range filter
+        function setDateRange(range) {
+            document.querySelectorAll('.date-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // In a real app, reload data based on range
+            console.log('Selected range:', range);
+        }
+
+        // Load data from API
+        async function loadAnalytics() {
+            try {
+                const shopId = 1; // Get from user session
+                
+                // Load bookings
+                const bookingsResponse = await fetch(`/api/shops/${shopId}/bookings`);
+                const bookings = await bookingsResponse.json();
+                
+                if (Array.isArray(bookings)) {
+                    document.getElementById('totalBookings').textContent = bookings.length;
+                    
+                    // Calculate estimated revenue (assuming avg ₪100 per booking)
+                    const revenue = bookings.length * 100;
+                    document.getElementById('revenue').textContent = `₪${revenue.toLocaleString()}`;
+                }
+
+                // Load customers
+                const customersResponse = await fetch(`/api/shops/${shopId}/customers`);
+                const customers = await customersResponse.json();
+                
+                if (Array.isArray(customers)) {
+                    // Count new customers this month
+                    const thisMonth = new Date().getMonth();
+                    const newCustomers = customers.filter(c => {
+                        const customerDate = new Date(c.customer_since);
+                        return customerDate.getMonth() === thisMonth;
+                    }).length;
+                    document.getElementById('newCustomers').textContent = newCustomers || customers.length;
+                }
+
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            generateBarChart();
+            generateHeatmap();
+            loadAnalytics();
+        });
+    </script>
+</body>
+</html>
+

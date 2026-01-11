@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 הדגמת מערכת TorLi - כל השלבים</title>
+    <link rel="icon" type="image/svg+xml" href="/logo.svg">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Heebo', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+        
+        /* Header */
+        .demo-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 12, 41, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .logo-section img {
+            width: 40px;
+            height: 40px;
+        }
+        
+        .logo-section h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Progress Bar */
+        .progress-container {
+            flex: 1;
+            max-width: 400px;
+            margin: 0 2rem;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            text-align: center;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .control-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Heebo', sans-serif;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .control-btn.primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .control-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .control-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* Main Content */
+        .demo-container {
+            margin-top: 80px;
+            padding: 2rem;
+            min-height: calc(100vh - 80px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Step Container */
+        .step {
+            display: none;
+            width: 100%;
+            max-width: 1000px;
+            animation: fadeInUp 0.6s ease;
+        }
+        
+        .step.active {
+            display: block;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Step Header */
+        .step-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .step-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #fff, #e0e0e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .step-subtitle {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        /* Content Cards */
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .content-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            animation: cardFade 0.5s ease;
+            animation-fill-mode: both;
+        }
+        
+        .content-card:nth-child(1) { animation-delay: 0.1s; }
+        .content-card:nth-child(2) { animation-delay: 0.2s; }
+        .content-card:nth-child(3) { animation-delay: 0.3s; }
+        .content-card:nth-child(4) { animation-delay: 0.4s; }
+        
+        @keyframes cardFade {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .content-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .card-description {
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+        }
+        
+        /* Phone Mockup */
+        .phone-mockup {
+            width: 280px;
+            height: 560px;
+            background: #1a1a2e;
+            border-radius: 40px;
+            padding: 10px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+            margin: 0 auto;
+        }
+        
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            border-radius: 32px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .phone-header {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1rem;
+            text-align: center;
+        }
+        
+        .phone-content {
+            flex: 1;
+            background: white;
+            border-radius: 24px 24px 0 0;
+            margin-top: 0.5rem;
+            padding: 1rem;
+            color: #333;
+            overflow-y: auto;
+        }
+        
+        /* Demo Animation */
+        .demo-animation {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .arrow-animation {
+            font-size: 2rem;
+            animation: bounce 1s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(10px); }
+        }
+        
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-right: 40px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            right: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding: 1.5rem;
+            padding-right: 60px;
+            margin-bottom: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            animation: slideIn 0.5s ease;
+            animation-fill-mode: both;
+        }
+        
+        .timeline-item:nth-child(1) { animation-delay: 0.1s; }
+        .timeline-item:nth-child(2) { animation-delay: 0.3s; }
+        .timeline-item:nth-child(3) { animation-delay: 0.5s; }
+        .timeline-item:nth-child(4) { animation-delay: 0.7s; }
+        .timeline-item:nth-child(5) { animation-delay: 0.9s; }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .timeline-dot {
+            position: absolute;
+            right: -45px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .timeline-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .timeline-desc {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        /* Features List */
+        .features-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.5s ease;
+            animation-fill-mode: both;
+        }
+        
+        .feature-item:nth-child(1) { animation-delay: 0.1s; }
+        .feature-item:nth-child(2) { animation-delay: 0.2s; }
+        .feature-item:nth-child(3) { animation-delay: 0.3s; }
+        .feature-item:nth-child(4) { animation-delay: 0.4s; }
+        .feature-item:nth-child(5) { animation-delay: 0.5s; }
+        .feature-item:nth-child(6) { animation-delay: 0.6s; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .feature-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(-10px);
+        }
+        
+        .feature-icon {
+            font-size: 2rem;
+        }
+        
+        .feature-text h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .feature-text p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+        }
+        
+        /* CTA Section */
+        .cta-section {
+            text-align: center;
+            padding: 3rem;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .cta-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+        
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1.5rem;
+        }
+        
+        .cta-btn {
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .cta-btn.primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .cta-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* Navigation Dots */
+        .nav-dots {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+        }
+        
+        .nav-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-dot.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transform: scale(1.2);
+        }
+        
+        .nav-dot:hover {
+            background: rgba(255, 255, 255, 0.6);
+        }
+        
+        /* Auto-play indicator */
+        .autoplay-indicator {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+        }
+        
+        .autoplay-toggle {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .autoplay-toggle.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+        
+        .autoplay-toggle::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s ease;
+        }
+        
+        .autoplay-toggle.active::after {
+            left: 22px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .demo-header {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            
+            .progress-container {
+                margin: 0;
+                width: 100%;
+            }
+            
+            .step-title {
+                font-size: 1.8rem;
+            }
+            
+            .demo-container {
+                padding: 1rem;
+            }
+            
+            .phone-mockup {
+                width: 220px;
+                height: 440px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="demo-header">
+        <div class="logo-section">
+            <img src="/logo.svg" alt="TorLi">
+            <h1>הדגמת המערכת</h1>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text">
+                <span id="currentStep">1</span> / <span id="totalSteps">8</span> שלבים
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="control-btn secondary" id="prevBtn" disabled>
+                ◀ הקודם
+            </button>
+            <button class="control-btn primary" id="nextBtn">
+                הבא ▶
+            </button>
+        </div>
+    </header>
+    
+    <!-- Demo Container -->
+    <div class="demo-container">
+        
+        <!-- Step 1: Welcome -->
+        <div class="step active" id="step1">
+            <div class="step-header">
+                <div class="step-number">1</div>
+                <h2 class="step-title">ברוכים הבאים ל-TorLi 🎉</h2>
+                <p class="step-subtitle">מערכת ניהול תורים חכמה לעסקים</p>
+            </div>
+            
+            <div class="content-grid">
+                <div class="content-card">
+                    <div class="card-icon">📅</div>
+                    <h3 class="card-title">ניהול תורים</h3>
+                    <p class="card-description">מערכת מתקדמת לניהול תורים עם ממשק נוח ואינטואיטיבי</p>
+                </div>
+                <div class="content-card">
+                    <div class="card-icon">💬</div>
+                    <h3 class="card-title">תזכורות אוטומטיות</h3>
+                    <p class="card-description">שליחת תזכורות ב-WhatsApp, SMS ואימייל</p>
+                </div>
+                <div class="content-card">
+                    <div class="card-icon">📊</div>
+                    <h3 class="card-title">דוחות ואנליטיקס</h3>
+                    <p class="card-description">מעקב אחר ביצועים וסטטיסטיקות בזמן אמת</p>
+                </div>
+                <div class="content-card">
+                    <div class="card-icon">📱</div>
+                    <h3 class="card-title">אפליקציה בנייד</h3>
+                    <p class="card-description">גישה מכל מכשיר עם PWA מתקדם</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Step 2: Landing Page -->
+        <div class="step" id="step2">
+            <div class="step-header">
+                <div class="step-number">2</div>
+                <h2 class="step-title">דף הנחיתה 🏠</h2>
+                <p class="step-subtitle">הלקוח מגיע לאתר ורואה את המידע על העסק</p>
+            </div>
+            
+            <div class="demo-animation">
+                <div class="phone-mockup">
+                    <div class="phone-screen">
+                        <div class="phone-header">
+                            <strong>🏠 TorLi</strong>
+                        </div>
+                        <div class="phone-content">
+                            <h3 style="text-align: center; margin-bottom: 1rem;">מספרת השיער שלך</h3>
+                            <p style="text-align: center; color: #666; margin-bottom: 1.5rem;">תורים בלחיצה אחת</p>
+                            
+                            <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 1rem; border-radius: 12px; text-align: center; margin-bottom: 1rem;">
+                                📅 הזמן תור עכשיו
+                            </div>
+                            
+                            <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                                <div style="flex: 1; background: #f5f5f5; padding: 0.75rem; border-radius: 8px; text-align: center;">
+                                    <div style="font-size: 1.5rem;">⭐</div>
+                                    <small>4.9/5</small>
+                                </div>
+                                <div style="flex: 1; background: #f5f5f5; padding: 0.75rem; border-radius: 8px; text-align: center;">
+                                    <div style="font-size: 1.5rem;">👥</div>
+                                    <small>1000+</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="features-list" style="max-width: 400px;">
+                    <div class="feature-item">
+                        <span class="feature-icon">🌟</span>
+                        <div class="feature-text">
+                            <h4>עיצוב מרשים</h4>
+                            <p>דף נחיתה מקצועי שמושך לקוחות</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">📱</span>
+                        <div class="feature-text">
+                            <h4>מותאם לנייד</h4>
+                            <p>עובד מושלם בכל מסך</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">🔗</span>
+                        <div class="feature-text">
+                            <h4>קישור לשיתוף</h4>
+                            <p>שתף את הקישור ברשתות חברתיות</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Step 3: Booking Process -->
+        <div class="step" id="step3">
+            <div class="step-header">
+                <div class="step-number">3</div>
+                <h2 class="step-title">הזמנת תור 📅</h2>
+                <p class="step-subtitle">הלקוח בוחר שירות, מספרה, תאריך ושעה</p>
+            </div>
+            
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot">1</div>
+                    <h4 class="timeline-title">בחירת שירות 💇</h4>
+                    <p class="timeline-desc">תספורת, צביעה, פן, או כל שירות אחר</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot">2</div>
+                    <h4 class="timeline-title">בחירת מספרה 👨‍🦰</h4>
+                    <p class="timeline-desc">בחירת הספר או הספרית המועדפים</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot">3</div>
+                    <h4 class="timeline-title">בחירת תאריך 📆</h4>
+                    <p class="timeline-desc">לוח שנה אינטראקטיבי עם תאריכים פנויים</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot">4</div>
+                    <h4 class="timeline-title">בחירת שעה ⏰</h4>
+                    <p class="timeline-desc">רק שעות פנויות מוצגות</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot">5</div>
+                    <h4 class="timeline-title">אישור התור ✅</h4>
+                    <p class="timeline-desc">הזנת פרטים ואישור ההזמנה</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Step 4: Confirmation -->
+        <div class="step" id="step4">
+            <div class="step-header">
+                <div class="step-number">4</div>
+                <h2 class="step-title">אישור הזמנה ✉️</h2>
+                <p class="step-subtitle">הלקוח מקבל אישור מיידי</p>
+            </div>
+            
+            <div class="demo-animation">
+                <div class="content-card" style="max-width: 400px; text-align: center;">
+                    <div style="font-size: 5rem; margin-bottom: 1rem;">🎉</div>
+                    <h3 style="font-size: 1.5rem; margin-bottom: 1rem;">התור נקבע בהצלחה!</h3>
+                    
+                    <div style="background: rgba(102, 126, 234, 0.2); padding: 1.5rem; border-radius: 12px; margin-bottom: 1rem;">
+                        <p style="margin-bottom: 0.5rem;"><strong>📅</strong> יום שלישי, 24/12/2024</p>
+                        <p style="margin-bottom: 0.5rem;"><strong>⏰</strong> 14:30</p>
+                        <p style="margin-bottom: 0.5rem;"><strong>💇</strong> תספורת + זקן</p>
+                        <p><strong>👨‍🦰</strong> דוד הספר</p>
+                    </div>
+                    
+                    <div style="display: flex; gap: 0.5rem; justify-content: center;">
+                        <span style="background: #25D366; color: white; padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.9rem;">
+                            📱 WhatsApp
+                        </span>
+                        <span style="background: #4A90E2; color: white; padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.9rem;">
+                            📧 Email
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="features-list" style="max-width: 400px;">
+                    <div class="feature-item">
+                        <span class="feature-icon">📱</span>
+                        <div class="feature-text">
+                            <h4>הודעת WhatsApp</h4>
+                            <p>עם כל פרטי התור</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">📧</span>
+                        <div class="feature-text">
+                            <h4>מייל אישור</h4>
+                            <p>כולל כפתור להוספה ליומן</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">📅</span>
+                        <div class="feature-text">
+                            <h4>הוספה ל-Google Calendar</h4>
+                            <p>בלחיצה אחת</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Step 5: Reminders -->
+        <div class="step" id="step5">
+            <div class="step-header">
+                <div class="step-number">5</div>
+                <h2 class="step-title">תזכורות אוטומטיות 🔔</h2>
+                <p class="step-subtitle">המערכת שולחת תזכורות לפני התור</p>
+            </div>
+            
+            <div class="content-grid">
+                <div class="content-card">
+                    <div class="card-icon">📅</div>
+                    <h3 class="card-title">24 שעות לפני</h3>
+                    <p class="card-description">תזכורת ראשונה יום לפני התור</p>
+                    <div style="margin-top: 1rem; padding: 1rem; background: rgba(37, 211, 102, 0.2); border-radius: 8px; font-size: 0.9rem;">
+                        "היי יוסי! 👋 תזכורת: מחר יש לך תור למספרה בשעה 14:30"
+                    </div>
+                </div>
+                <div class="content-card">
+                    <div class="card-icon">⏰</div>
+                    <h3 class="card-title">שעתיים לפני</h3>
+                    <p class="card-description">תזכורת שנייה לפני התור</p>
+                    <div style="margin-top: 1rem; padding: 1rem; background: rgba(37, 211, 102, 0.2); border-radius: 8px; font-size: 0.9rem;">
+                        "היי יוסי! 👋 בעוד שעתיים יש לך תור למספרה. נתראה!"
+                    </div>
+                </div>
+                <div class="content-card">
+                    <div class="card-icon">✅</div>
+                    <h3 class="card-title">אישור הגעה</h3>
+                    <p class="card-description">הלקוח יכול לאשר או לבטל</p>
+                    <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                        <span style="background: #4CAF50; color: white; padding: 0.5rem 1rem; border-radius: 8px; flex: 1; text-align: center;">אשר ✓</span>
+                        <span style="background: #F44336; color: white; padding: 0.5rem 1rem; border-radius: 8px; flex: 1; text-align: center;">בטל ✗</span>
+                    </div>
+                </div>
+                <div class="content-card">
+                    <div class="card-icon">📊</div>
+                    <h3 class="card-title">הפחתת No-Shows</h3>
+                    <p class="card-description">עד 80% פחות ביטולים!</p>
+                    <div style="margin-top: 1rem; height: 8px; background: rgba(255,255,255,0.2); border-radius: 4px; overflow: hidden;">
+                        <div style="height: 100%; width: 80%; background: linear-gradient(90deg, #4CAF50, #8BC34A);"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Step 6: Staff Interface -->
+        <div class="step" id="step6">
+            <div class="step-header">
+                <div class="step-number">6</div>
+                <h2 class="step-title">ממשק העובדים 👨‍💼</h2>
+                <p class="step-subtitle">כל עובד רואה את התורים שלו</p>
+            </div>
+            
+            <div class="demo-animation">
+                <div class="phone-mockup">
+                    <div class="phone-screen">
+                        <div class="phone-header">
+                            <strong>👨‍💼 התורים שלי</strong>
+                        </div>
+                        <div class="phone-content">
+                            <div style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #eee;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <strong>יוסי כהן</strong>
+                                    <span style="background: #4CAF50; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">14:30</span>
+                                </div>
+                                <small style="color: #666;">תספורת + זקן</small>
+                            </div>
+                            
+                            <div style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #eee;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <strong>דני לוי</strong>
+                                    <span style="background: #2196F3; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">15:00</span>
+                                </div>
+                                <small style="color: #666;">תספורת</small>
+                            </div>
+                            
+                            <div style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #eee;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <strong>משה ישראלי</strong>
+                                    <span style="background: #FF9800; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">15:30</span>
+                                </div>
+                                <small style="color: #666;">צביעה</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="features-list" style="max-width: 400px;">
+                    <div class="feature-item">
+                        <span class="feature-icon">📱</span>
+                        <div class="feature-text">
+                            <h4>גישה מהנייד</h4>
+                            <p>צפייה בתורים מכל מקום</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">🔔</span>
+                        <div class="feature-text">
+                            <h4>התראות בזמן אמת</h4>
+                            <p>קבלת הודעה על תור חדש</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">✏️</span>
+                        <div class="feature-text">
+                            <h4>עדכון סטטוס</h4>
+                            <p>סימון הגעה/אי-הגעה</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">📞</span>
+                        <div class="feature-text">
+                            <h4>יצירת קשר ישיר</h4>
+                            <p>התקשרות ללקוח בלחיצה</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Step 7: Admin Dashboard -->
+        <div class="step" id="step7">
+            <div class="step-header">
+                <div class="step-number">7</div>
+                <h2 class="step-title">לוח הבקרה למנהל 📊</h2>
+                <p class="step-subtitle">שליטה מלאה על העסק</p>
+            </div>
+            
+            <div class="content-grid">
+                <div class="content-card">
+                    <div class="card-icon">📈</div>
+                    <h3 class="card-title">סטטיסטיקות</h3>
+                    <p class="card-description">מעקב אחר הזמנות, הכנסות ולקוחות</p>
+                </div>
+                <div class="content-card">
+                    <div class="card-icon">👥</div>
+                    <h3 class="card-title">ניהול עובדים</h3>
+                    <p class="card-description">הוספה, עריכה וניהול צוות</p>
+                </div>
+                <div class="content-card">
+                    <div class="card-icon">💼</div>
+                    <h3 class="card-title">ניהול שירותים</h3>
+                    <p class="card-description">הגדרת שירותים, מחירים ומשכים</p>
+                </div>
+                <div class="content-card">
+                    <div class="card-icon">⏰</div>
+                    <h3 class="card-title">שעות פעילות</h3>
+                    <p class="card-description">הגדרת זמינות לכל יום</p>
+                </div>
+                <div class="content-card">
+                    <div class="card-icon">📅</div>
+                    <h3 class="card-title">ניהול תורים</h3>
+                    <p class="card-description">צפייה, עריכה וביטול תורים</p>
+                </div>
+                <div class="content-card">
+                    <div class="card-icon">🔔</div>
+                    <h3 class="card-title">הגדרת תזכורות</h3>
+                    <p class="card-description">התאמה אישית של ההודעות</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Step 8: Get Started -->
+        <div class="step" id="step8">
+            <div class="step-header">
+                <div class="step-number">🚀</div>
+                <h2 class="step-title">מוכנים להתחיל?</h2>
+                <p class="step-subtitle">הצטרפו לאלפי עסקים שכבר משתמשים ב-TorLi</p>
+            </div>
+            
+            <div class="cta-section">
+                <h3 class="cta-title">נסו חינם עכשיו! 🎁</h3>
+                <p style="color: rgba(255,255,255,0.7); max-width: 500px; margin: 0 auto;">
+                    ללא התחייבות, ללא כרטיס אשראי. התחילו לנהל את התורים שלכם בצורה חכמה כבר היום!
+                </p>
+                
+                <div class="cta-buttons">
+                    <a href="/onboarding.html" class="cta-btn primary">
+                        🚀 התחל עכשיו
+                    </a>
+                    <a href="/pricing.html" class="cta-btn secondary">
+                        💰 צפה במחירים
+                    </a>
+                    <a href="/modern-book.html?shopId=1" class="cta-btn secondary">
+                        📅 נסה הזמנה
+                    </a>
+                </div>
+                
+                <div style="margin-top: 2rem; display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 2rem; font-weight: 800;">1000+</div>
+                        <div style="color: rgba(255,255,255,0.6);">עסקים</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 2rem; font-weight: 800;">50,000+</div>
+                        <div style="color: rgba(255,255,255,0.6);">תורים בחודש</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 2rem; font-weight: 800;">4.9⭐</div>
+                        <div style="color: rgba(255,255,255,0.6);">דירוג</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation Dots -->
+        <div class="nav-dots" id="navDots"></div>
+    </div>
+    
+    <!-- Autoplay Indicator -->
+    <div class="autoplay-indicator">
+        <span>הפעלה אוטומטית</span>
+        <div class="autoplay-toggle" id="autoplayToggle"></div>
+        <span id="countdown">5s</span>
+    </div>
+    
+    <script>
+        // Demo state
+        let currentStep = 1;
+        const totalSteps = 8;
+        let autoplay = false;
+        let autoplayInterval = null;
+        let countdownValue = 5;
+        let countdownInterval = null;
+        
+        // Elements
+        const progressFill = document.getElementById('progressFill');
+        const currentStepEl = document.getElementById('currentStep');
+        const totalStepsEl = document.getElementById('totalSteps');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const navDots = document.getElementById('navDots');
+        const autoplayToggle = document.getElementById('autoplayToggle');
+        const countdown = document.getElementById('countdown');
+        
+        // Initialize
+        totalStepsEl.textContent = totalSteps;
+        createNavDots();
+        updateUI();
+        
+        // Create navigation dots
+        function createNavDots() {
+            for (let i = 1; i <= totalSteps; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'nav-dot' + (i === 1 ? ' active' : '');
+                dot.onclick = () => goToStep(i);
+                navDots.appendChild(dot);
+            }
+        }
+        
+        // Update UI
+        function updateUI() {
+            // Update progress
+            progressFill.style.width = ((currentStep / totalSteps) * 100) + '%';
+            currentStepEl.textContent = currentStep;
+            
+            // Update buttons
+            prevBtn.disabled = currentStep === 1;
+            nextBtn.textContent = currentStep === totalSteps ? '🔄 מההתחלה' : 'הבא ▶';
+            
+            // Update steps visibility
+            document.querySelectorAll('.step').forEach((step, index) => {
+                step.classList.toggle('active', index + 1 === currentStep);
+            });
+            
+            // Update dots
+            document.querySelectorAll('.nav-dot').forEach((dot, index) => {
+                dot.classList.toggle('active', index + 1 === currentStep);
+            });
+        }
+        
+        // Go to step
+        function goToStep(step) {
+            currentStep = step;
+            updateUI();
+            resetCountdown();
+        }
+        
+        // Next step
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                currentStep++;
+            } else {
+                currentStep = 1;
+            }
+            updateUI();
+            resetCountdown();
+        }
+        
+        // Previous step
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateUI();
+                resetCountdown();
+            }
+        }
+        
+        // Toggle autoplay
+        function toggleAutoplay() {
+            autoplay = !autoplay;
+            autoplayToggle.classList.toggle('active', autoplay);
+            
+            if (autoplay) {
+                startAutoplay();
+            } else {
+                stopAutoplay();
+            }
+        }
+        
+        // Start autoplay
+        function startAutoplay() {
+            resetCountdown();
+            countdownInterval = setInterval(() => {
+                countdownValue--;
+                countdown.textContent = countdownValue + 's';
+                
+                if (countdownValue <= 0) {
+                    nextStep();
+                }
+            }, 1000);
+        }
+        
+        // Stop autoplay
+        function stopAutoplay() {
+            clearInterval(countdownInterval);
+            countdown.textContent = '5s';
+        }
+        
+        // Reset countdown
+        function resetCountdown() {
+            countdownValue = 5;
+            countdown.textContent = '5s';
+            
+            if (autoplay) {
+                clearInterval(countdownInterval);
+                startAutoplay();
+            }
+        }
+        
+        // Event listeners
+        prevBtn.onclick = prevStep;
+        nextBtn.onclick = nextStep;
+        autoplayToggle.onclick = toggleAutoplay;
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') prevStep();
+            if (e.key === 'ArrowLeft') nextStep();
+            if (e.key === ' ') {
+                e.preventDefault();
+                toggleAutoplay();
+            }
+        });
+        
+        // Touch swipe support
+        let touchStartX = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+        });
+        
+        document.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].clientX;
+            const diff = touchStartX - touchEndX;
+            
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) {
+                    nextStep();
+                } else {
+                    prevStep();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+
+

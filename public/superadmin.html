@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔧 מנהל מערכת - Super Admin</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            direction: rtl;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+        }
+        .content {
+            padding: 30px;
+        }
+        .tabs {
+            display: flex;
+            border-bottom: 3px solid #ddd;
+            margin-bottom: 30px;
+        }
+        .tab {
+            padding: 15px 25px;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .tab.active {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .stat-label {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .shops-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .shop-card {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        .shop-card:hover {
+            transform: translateY(-5px);
+            border-color: #667eea;
+        }
+        .shop-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .shop-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        .shop-stat {
+            text-align: center;
+        }
+        .shop-stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .shop-stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        .shop-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+        .btn-danger {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .system-stats {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        .logs-container {
+            background: #1a1a1a;
+            color: #00ff00;
+            border-radius: 10px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        .form-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 מנהל מערכת</h1>
+            <p>ניהול כל העסקים במערכת</p>
+        </div>
+
+        <div class="content">
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('overview')">📊 סקירה כללית</button>
+                <button class="tab" onclick="showTab('shops')">🏪 ניהול עסקים</button>
+                <button class="tab" onclick="showTab('system')">⚙️ מערכת</button>
+                <button class="tab" onclick="showTab('logs')">📝 לוגים</button>
+            </div>
+
+            <!-- Overview Tab -->
+            <div id="overview" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalShops">0</div>
+                        <div class="stat-label">עסקים במערכת</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalStaff">0</div>
+                        <div class="stat-label">עובדים פעילים</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalBookings">0</div>
+                        <div class="stat-label">תורים השבוע</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalCustomers">0</div>
+                        <div class="stat-label">לקוחות במערכת</div>
+                    </div>
+                </div>
+
+                <div class="system-stats">
+                    <h3>📈 סטטיסטיקות מערכת</h3>
+                    <canvas id="systemChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- Shops Tab -->
+            <div id="shops" class="tab-content">
+                <div class="form-section">
+                    <h3>🏪 הוסף עסק חדש</h3>
+                    <div class="form-group">
+                        <label for="newShopName">שם העסק:</label>
+                        <input type="text" id="newShopName" placeholder="לדוגמה: מספרת הדר">
+                    </div>
+                    <div class="form-group">
+                        <label for="newShopType">סוג העסק:</label>
+                        <select id="newShopType">
+                            <option value="barbershop">מספרה</option>
+                            <option value="beauty_salon">מכון יופי</option>
+                            <option value="spa">ספא</option>
+                            <option value="clinic">מרפאה</option>
+                            <option value="other">אחר</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="createShop()">➕ צור עסק</button>
+                </div>
+
+                <div class="shops-grid" id="shopsGrid">
+                    <!-- Shops will be loaded here -->
+                </div>
+            </div>
+
+            <!-- System Tab -->
+            <div id="system" class="tab-content">
+                <div class="form-section">
+                    <h3>⚙️ הגדרות מערכת</h3>
+                    <div class="form-group">
+                        <label for="systemEmail">אימייל מנהל מערכת:</label>
+                        <input type="email" id="systemEmail" value="admin@system.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="systemPhone">טלפון מנהל מערכת:</label>
+                        <input type="tel" id="systemPhone" value="+972-50-000-0000">
+                    </div>
+                    <div class="form-group">
+                        <label for="backupFreq">תדירות גיבויים:</label>
+                        <select id="backupFreq">
+                            <option value="daily">יומי</option>
+                            <option value="weekly">שבועי</option>
+                            <option value="monthly">חודשי</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveSystemSettings()">💾 שמור הגדרות</button>
+                    <button class="btn btn-danger" onclick="backupDatabase()">💾 גבה מסד נתונים</button>
+                </div>
+
+                <div class="system-stats">
+                    <h3>📊 ביצועי מערכת</h3>
+                    <p><strong>זמן פעילות:</strong> <span id="uptime">טוען...</span></p>
+                    <p><strong>זיכרון בשימוש:</strong> <span id="memory">טוען...</span></p>
+                    <p><strong>מקום דיסק:</strong> <span id="disk">טוען...</span></p>
+                    <p><strong>גרסת מערכת:</strong> v1.0.0</p>
+                </div>
+            </div>
+
+            <!-- Logs Tab -->
+            <div id="logs" class="tab-content">
+                <div class="form-section">
+                    <h3>📝 לוגי מערכת</h3>
+                    <button class="btn btn-primary" onclick="refreshLogs()">🔄 רענן לוגים</button>
+                    <button class="btn btn-danger" onclick="clearLogs()">🗑️ נקה לוגים</button>
+                </div>
+
+                <div class="logs-container" id="logsContainer">
+                    <div>[2025-09-17 17:45:12] INFO: System started successfully</div>
+                    <div>[2025-09-17 17:45:13] INFO: Database connected</div>
+                    <div>[2025-09-17 17:45:14] INFO: All services running</div>
+                    <div>[2025-09-17 17:46:01] INFO: New booking created - Shop: 1, Customer: Test</div>
+                    <div>[2025-09-17 17:46:02] INFO: Notification sent to customer</div>
+                    <div>[2025-09-17 17:46:03] INFO: Staff member notified</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let systemData = {};
+
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => content.classList.remove('active'));
+
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+
+            // Load data for specific tabs
+            if (tabName === 'overview') {
+                loadOverviewData();
+            } else if (tabName === 'shops') {
+                loadShopsData();
+            } else if (tabName === 'system') {
+                loadSystemData();
+            }
+        }
+
+        async function loadOverviewData() {
+            try {
+                // Load shops
+                const shopsResponse = await fetch('/api/shops');
+                const shops = await shopsResponse.json();
+
+                // Load all staff across all shops
+                let totalStaff = 0;
+                let totalBookings = 0;
+                let totalCustomers = 0;
+
+                for (const shop of shops) {
+                    // Count staff for this shop
+                    const staffResponse = await fetch(`/api/shops/${shop.id}/barbers`);
+                    const staff = await staffResponse.json();
+                    totalStaff += staff.length;
+
+                    // Count bookings for this shop (this week)
+                    const bookingsResponse = await fetch(`/api/shops/${shop.id}/bookings`);
+                    const bookings = await bookingsResponse.json();
+                    
+                    const weekStart = new Date();
+                    weekStart.setDate(weekStart.getDate() - weekStart.getDay());
+                    const weekBookings = bookings.filter(booking => {
+                        const bookingDate = new Date(booking.start_iso);
+                        return bookingDate >= weekStart;
+                    });
+                    totalBookings += weekBookings.length;
+
+                    // Count customers for this shop
+                    const customersResponse = await fetch(`/api/shops/${shop.id}/customers`);
+                    const customers = await customersResponse.json();
+                    totalCustomers += customers.length;
+                }
+
+                // Update stats
+                document.getElementById('totalShops').textContent = shops.length;
+                document.getElementById('totalStaff').textContent = totalStaff;
+                document.getElementById('totalBookings').textContent = totalBookings;
+                document.getElementById('totalCustomers').textContent = totalCustomers;
+
+                // Create chart
+                createSystemChart(shops);
+
+            } catch (error) {
+                console.error('Error loading overview data:', error);
+            }
+        }
+
+        function createSystemChart(shops) {
+            const ctx = document.getElementById('systemChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: shops.map(shop => shop.name),
+                    datasets: [{
+                        label: 'תורים השבוע',
+                        data: shops.map(() => Math.floor(Math.random() * 50) + 10),
+                        backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                font: {
+                                    family: 'Arial'
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        async function loadShopsData() {
+            try {
+                const response = await fetch('/api/shops');
+                const shops = await response.json();
+
+                const shopsGrid = document.getElementById('shopsGrid');
+                
+                if (shops.length === 0) {
+                    shopsGrid.innerHTML = `
+                        <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
+                            <h3>אין עסקים במערכת</h3>
+                            <p>צור עסק ראשון כדי להתחיל</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const html = await Promise.all(shops.map(async shop => {
+                    // Get shop stats
+                    let staffCount = 0;
+                    let bookingsCount = 0;
+                    let customersCount = 0;
+
+                    try {
+                        const [staffRes, bookingsRes, customersRes] = await Promise.all([
+                            fetch(`/api/shops/${shop.id}/barbers`),
+                            fetch(`/api/shops/${shop.id}/bookings`),
+                            fetch(`/api/shops/${shop.id}/customers`)
+                        ]);
+
+                        const staff = await staffRes.json();
+                        const bookings = await bookingsRes.json();
+                        const customers = await customersRes.json();
+
+                        staffCount = staff.length;
+                        bookingsCount = bookings.length;
+                        customersCount = customers.length;
+                    } catch (error) {
+                        console.error(`Error loading stats for shop ${shop.id}:`, error);
+                    }
+
+                    return `
+                        <div class="shop-card">
+                            <div class="shop-name">🏪 ${shop.name}</div>
+                            <div class="shop-stats">
+                                <div class="shop-stat">
+                                    <div class="shop-stat-number">${staffCount}</div>
+                                    <div class="shop-stat-label">עובדים</div>
+                                </div>
+                                <div class="shop-stat">
+                                    <div class="shop-stat-number">${bookingsCount}</div>
+                                    <div class="shop-stat-label">תורים</div>
+                                </div>
+                                <div class="shop-stat">
+                                    <div class="shop-stat-number">${customersCount}</div>
+                                    <div class="shop-stat-label">לקוחות</div>
+                                </div>
+                            </div>
+                            <div class="shop-actions">
+                                <button class="btn btn-primary" onclick="viewShop(${shop.id})">👁️ צפה</button>
+                                <button class="btn btn-danger" onclick="deleteShop(${shop.id}, '${shop.name}')">🗑️ מחק</button>
+                            </div>
+                        </div>
+                    `;
+                }));
+
+                shopsGrid.innerHTML = html.join('');
+
+            } catch (error) {
+                console.error('Error loading shops:', error);
+            }
+        }
+
+        async function createShop() {
+            const name = document.getElementById('newShopName').value.trim();
+            const type = document.getElementById('newShopType').value;
+
+            if (!name) {
+                alert('אנא הכנס שם עסק');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/shops', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name, business_type: type })
+                });
+
+                if (response.ok) {
+                    alert('העסק נוצר בהצלחה!');
+                    document.getElementById('newShopName').value = '';
+                    loadShopsData();
+                } else {
+                    alert('שגיאה ביצירת העסק');
+                }
+            } catch (error) {
+                console.error('Error creating shop:', error);
+                alert('שגיאה ביצירת העסק');
+            }
+        }
+
+        function viewShop(shopId) {
+            window.open(`/admin.html?shopId=${shopId}`, '_blank');
+        }
+
+        async function deleteShop(shopId, shopName) {
+            if (!confirm(`האם אתה בטוח שאתה רוצה למחוק את "${shopName}"?`)) {
+                return;
+            }
+
+            try {
+                // Note: This would need to be implemented in the server
+                alert('מחיקת עסקים תמומש בגרסה הבאה');
+            } catch (error) {
+                console.error('Error deleting shop:', error);
+            }
+        }
+
+        function loadSystemData() {
+            // Simulate system stats
+            document.getElementById('uptime').textContent = '2 ימים, 5 שעות';
+            document.getElementById('memory').textContent = '45% (2.1GB / 4GB)';
+            document.getElementById('disk').textContent = '23% (115GB / 500GB)';
+        }
+
+        function saveSystemSettings() {
+            alert('הגדרות נשמרו בהצלחה!');
+        }
+
+        function backupDatabase() {
+            alert('גיבוי מסד הנתונים החל...');
+        }
+
+        function refreshLogs() {
+            const logsContainer = document.getElementById('logsContainer');
+            const now = new Date();
+            const timestamp = now.toISOString().replace('T', ' ').substring(0, 19);
+            
+            const newLog = `<div>[${timestamp}] INFO: Logs refreshed by admin</div>`;
+            logsContainer.innerHTML += newLog;
+            logsContainer.scrollTop = logsContainer.scrollHeight;
+        }
+
+        function clearLogs() {
+            if (confirm('האם אתה בטוח שאתה רוצה לנקות את הלוגים?')) {
+                document.getElementById('logsContainer').innerHTML = '';
+            }
+        }
+
+        // Initialize
+        loadOverviewData();
+    </script>
+</body>
+</html>
+

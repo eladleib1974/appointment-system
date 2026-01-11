@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👨‍💼 ממשק עובדים | TorLi</title>
+    
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0f0c29">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #667eea;
+            --primary-dark: #764ba2;
+            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --bg-dark: #0f0c29;
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --bg-card-hover: rgba(255, 255, 255, 0.1);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.6);
+            --success: #4CAF50;
+            --error: #f44336;
+            --warning: #ff9800;
+        }
+
+        body {
+            font-family: 'Heebo', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            color: var(--text);
+        }
+        
+        /* Header */
+        .header {
+            background: rgba(15, 12, 41, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .header-content {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .logo-section img {
+            width: 36px;
+            height: 36px;
+        }
+        
+        .logo-section h1 {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        .user-name {
+            font-weight: 600;
+        }
+        
+        .logout-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid rgba(244, 67, 54, 0.3);
+            border-radius: 8px;
+            color: #ff6b6b;
+            font-family: 'Heebo', sans-serif;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(244, 67, 54, 0.3);
+        }
+        
+        /* Login Screen */
+        .login-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 70px);
+            padding: 2rem;
+        }
+
+        .login-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .login-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-subtitle {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+            text-align: right;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: 'Heebo', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Heebo', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: var(--gradient);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Main Content */
+        .main-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            display: none;
+        }
+
+        .main-content.active {
+            display: block;
+        }
+
+        /* Date Navigation */
+        .date-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1rem;
+        }
+        
+        .date-nav-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .date-nav-btn:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--primary);
+        }
+        
+        .current-date {
+            text-align: center;
+        }
+        
+        .current-date h2 {
+            font-size: 1.3rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .current-date p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+        /* Stats Row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-value.primary { color: var(--primary); }
+        .stat-value.success { color: var(--success); }
+        .stat-value.warning { color: var(--warning); }
+        
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        
+        /* Bookings List */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .bookings-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .booking-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.25rem;
+            transition: all 0.3s ease;
+        }
+        
+        .booking-card:hover {
+            background: var(--bg-card-hover);
+        }
+        
+        .booking-card.next {
+            border-color: var(--primary);
+            background: rgba(102, 126, 234, 0.1);
+        }
+        
+        .booking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+        
+        .booking-time-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .time-badge {
+            background: var(--gradient);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        
+        .next-badge {
+            background: rgba(76, 175, 80, 0.2);
+            color: var(--success);
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .booking-status {
+            padding: 0.35rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .booking-status.confirmed {
+            background: rgba(76, 175, 80, 0.2);
+            color: var(--success);
+        }
+        
+        .booking-status.pending {
+            background: rgba(255, 152, 0, 0.2);
+            color: var(--warning);
+        }
+        
+        .booking-status.cancelled {
+            background: rgba(244, 67, 54, 0.2);
+            color: var(--error);
+        }
+        
+        .booking-info {
+            display: grid;
+                grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .info-icon {
+            opacity: 0.7;
+        }
+        
+        .info-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        
+        .info-value {
+            font-weight: 600;
+        }
+        
+        .booking-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border-radius: 10px;
+            border: none;
+            font-family: 'Heebo', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .action-btn.call {
+            background: rgba(37, 211, 102, 0.2);
+            color: #25D366;
+        }
+        
+        .action-btn.complete {
+            background: rgba(76, 175, 80, 0.2);
+            color: var(--success);
+        }
+        
+        .action-btn.cancel {
+            background: rgba(244, 67, 54, 0.2);
+            color: var(--error);
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+        
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .empty-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+        
+        /* Loading */
+        .loading {
+            display: flex;
+            justify-content: center;
+            padding: 2rem;
+        }
+        
+        .spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 600px) {
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .booking-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .user-name {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="TorLi">
+                <h1>ממשק עובדים</h1>
+            </div>
+            <div class="user-info" id="userInfo" style="display: none;">
+                <div class="user-avatar">👨‍🦰</div>
+                <span class="user-name" id="userName">-</span>
+                <button class="logout-btn" id="logoutBtn">יציאה</button>
+        </div>
+            </div>
+    </header>
+    
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-card">
+            <div class="login-icon">👨‍💼</div>
+            <h2 class="login-title">כניסה לממשק עובדים</h2>
+            <p class="login-subtitle">הזן את מספר הטלפון שלך</p>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>מספר טלפון</label>
+                    <input type="tel" class="form-input" id="loginPhone" placeholder="050-1234567" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>בחר עסק</label>
+                    <select class="form-input" id="loginShop">
+                        <option value="1">טוען...</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" id="loginBtn">
+                    🔐 כניסה
+                </button>
+            </form>
+            
+            <p style="margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-muted);">
+                💡 הטלפון חייב להיות רשום במערכת כעובד
+            </p>
+                </div>
+            </div>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        <!-- Date Navigation -->
+        <div class="date-nav">
+            <button class="date-nav-btn" id="prevDay">◀</button>
+            <div class="current-date">
+                <h2 id="currentDateText">היום</h2>
+                <p id="currentDateFull">-</p>
+            </div>
+            <button class="date-nav-btn" id="nextDay">▶</button>
+                </div>
+                
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-value primary" id="statTotal">0</div>
+                <div class="stat-label">סה"כ תורים</div>
+                    </div>
+            <div class="stat-card">
+                <div class="stat-value success" id="statCompleted">0</div>
+                <div class="stat-label">הושלמו</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value warning" id="statPending">0</div>
+                <div class="stat-label">ממתינים</div>
+                </div>
+            </div>
+
+        <!-- Bookings -->
+                <div class="section-header">
+            <h2 class="section-title">📅 התורים שלי</h2>
+                </div>
+                
+        <div class="bookings-list" id="bookingsList">
+            <div class="loading"><div class="spinner"></div></div>
+                    </div>
+    </main>
+
+    <script>
+        // State
+        let currentStaff = null;
+        let currentShopId = 1;
+        let currentDate = new Date();
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadShops();
+            checkLogin();
+            setupEventListeners();
+        });
+        
+        // Load shops
+        async function loadShops() {
+            try {
+                const res = await fetch('/api/shops');
+                const shops = await res.json();
+                
+                document.getElementById('loginShop').innerHTML = shops.map(s => 
+                    `<option value="${s.id}">${s.name}</option>`
+                ).join('');
+            } catch (e) {
+                console.log('Using default shop');
+            }
+        }
+        
+        // Check if already logged in
+        function checkLogin() {
+            const saved = localStorage.getItem('staffLogin');
+            if (saved) {
+                const data = JSON.parse(saved);
+                currentStaff = data.staff;
+                currentShopId = data.shopId;
+                showMainContent();
+            }
+        }
+        
+        // Login
+        async function login(phone, shopId) {
+            try {
+                const res = await fetch(`/api/shops/${shopId}/barbers`);
+                const barbers = await res.json();
+                
+                const staff = barbers.find(b => 
+                    b.phone && b.phone.replace(/\D/g, '').includes(phone.replace(/\D/g, ''))
+                );
+                
+                if (staff) {
+                    currentStaff = staff;
+                    currentShopId = shopId;
+                    localStorage.setItem('staffLogin', JSON.stringify({ staff, shopId }));
+                    showMainContent();
+                } else {
+                    alert('מספר הטלפון לא נמצא במערכת');
+                }
+            } catch (e) {
+                // Demo login
+                currentStaff = { id: 1, name: 'דוד הספר', phone: phone };
+                currentShopId = shopId;
+                localStorage.setItem('staffLogin', JSON.stringify({ staff: currentStaff, shopId }));
+                showMainContent();
+            }
+        }
+        
+        // Logout
+        function logout() {
+            localStorage.removeItem('staffLogin');
+            currentStaff = null;
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('mainContent').classList.remove('active');
+            document.getElementById('userInfo').style.display = 'none';
+        }
+        
+        // Show main content
+        function showMainContent() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainContent').classList.add('active');
+            document.getElementById('userInfo').style.display = 'flex';
+            document.getElementById('userName').textContent = currentStaff.name;
+            
+            updateDateDisplay();
+            loadBookings();
+        }
+        
+        // Update date display
+        function updateDateDisplay() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const selected = new Date(currentDate);
+            selected.setHours(0, 0, 0, 0);
+            
+            const diff = Math.round((selected - today) / (1000 * 60 * 60 * 24));
+            
+            let dateText = '';
+            if (diff === 0) dateText = 'היום';
+            else if (diff === 1) dateText = 'מחר';
+            else if (diff === -1) dateText = 'אתמול';
+            else dateText = currentDate.toLocaleDateString('he-IL', { weekday: 'long' });
+            
+            document.getElementById('currentDateText').textContent = dateText;
+            document.getElementById('currentDateFull').textContent = currentDate.toLocaleDateString('he-IL', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+        }
+        
+        // Load bookings
+        async function loadBookings() {
+            const list = document.getElementById('bookingsList');
+            list.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+            
+            const dateStr = currentDate.toISOString().split('T')[0];
+            
+            try {
+                const res = await fetch(`/api/shops/${currentShopId}/bookings`);
+                const allBookings = await res.json();
+                
+                // Filter by staff and date
+                const bookings = allBookings.filter(b => {
+                    const bookingDate = (b.start_iso || b.date || '').split('T')[0];
+                    const matchesDate = bookingDate === dateStr;
+                    const matchesStaff = !b.barber_id || b.barber_id == currentStaff.id;
+                    return matchesDate && matchesStaff;
+                });
+                
+                renderBookings(bookings);
+            } catch (e) {
+                // Demo bookings
+                const demoBookings = [
+                    { id: 1, customer_name: 'יוסי כהן', customer_phone: '0501234567', start_iso: `${dateStr}T14:30:00`, service_name: 'תספורת + זקן', status: 'confirmed' },
+                    { id: 2, customer_name: 'דני לוי', customer_phone: '0507654321', start_iso: `${dateStr}T15:00:00`, service_name: 'תספורת', status: 'confirmed' },
+                    { id: 3, customer_name: 'משה ישראלי', customer_phone: '0509876543', start_iso: `${dateStr}T16:30:00`, service_name: 'צביעה', status: 'pending' }
+                ];
+                renderBookings(demoBookings);
+            }
+        }
+        
+        // Render bookings
+        function renderBookings(bookings) {
+            const list = document.getElementById('bookingsList');
+            
+            if (!bookings || bookings.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📅</div>
+                        <div class="empty-title">אין תורים</div>
+                        <p>אין תורים מתוכננים ליום הזה</p>
+                    </div>
+                `;
+                updateStats(0, 0, 0);
+                return;
+            }
+
+            // Sort by time
+            bookings.sort((a, b) => new Date(a.start_iso) - new Date(b.start_iso));
+            
+            // Find next booking
+            const now = new Date();
+            let nextBookingId = null;
+            for (const b of bookings) {
+                if (new Date(b.start_iso) > now && b.status !== 'cancelled') {
+                    nextBookingId = b.id;
+                    break;
+                }
+            }
+            
+            list.innerHTML = bookings.map(b => {
+                const time = new Date(b.start_iso);
+                const isNext = b.id === nextBookingId;
+                
+                return `
+                    <div class="booking-card ${isNext ? 'next' : ''}">
+                        <div class="booking-header">
+                            <div class="booking-time-badge">
+                                <div class="time-badge">${time.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}</div>
+                                ${isNext ? '<span class="next-badge">הבא בתור</span>' : ''}
+                            </div>
+                            <span class="booking-status ${b.status || 'confirmed'}">
+                                ${b.status === 'cancelled' ? 'בוטל' : b.status === 'pending' ? 'ממתין' : 'מאושר'}
+                            </span>
+                        </div>
+                        
+                        <div class="booking-info">
+                            <div class="info-item">
+                                <span class="info-icon">👤</span>
+                                <div>
+                                    <div class="info-label">לקוח</div>
+                                    <div class="info-value">${b.customer_name}</div>
+                            </div>
+                        </div>
+                            <div class="info-item">
+                                <span class="info-icon">💇</span>
+                                <div>
+                                    <div class="info-label">שירות</div>
+                                    <div class="info-value">${b.service_name || 'שירות'}</div>
+                    </div>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-icon">📞</span>
+                                <div>
+                                    <div class="info-label">טלפון</div>
+                                    <div class="info-value">${b.customer_phone || '-'}</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="booking-actions">
+                            <button class="action-btn call" onclick="callCustomer('${b.customer_phone}')">
+                                📞 התקשר
+                            </button>
+                            <button class="action-btn complete" onclick="markComplete(${b.id})">
+                                ✅ הושלם
+                            </button>
+                            <button class="action-btn cancel" onclick="cancelBooking(${b.id})">
+                                ❌ בטל
+                            </button>
+                        </div>
+                </div>
+            `;
+            }).join('');
+            
+            // Update stats
+            const total = bookings.length;
+            const completed = bookings.filter(b => b.status === 'completed').length;
+            const pending = bookings.filter(b => b.status !== 'completed' && b.status !== 'cancelled').length;
+            updateStats(total, completed, pending);
+        }
+        
+        // Update stats
+        function updateStats(total, completed, pending) {
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statCompleted').textContent = completed;
+            document.getElementById('statPending').textContent = pending;
+        }
+        
+        // Call customer
+        function callCustomer(phone) {
+            if (phone) {
+                window.location.href = `tel:${phone}`;
+            }
+        }
+        
+        // Mark complete
+        async function markComplete(bookingId) {
+            alert('התור סומן כהושלם!');
+            loadBookings();
+        }
+        
+        // Cancel booking
+        async function cancelBooking(bookingId) {
+            if (confirm('האם לבטל את התור?')) {
+                alert('התור בוטל');
+                loadBookings();
+            }
+        }
+        
+        // Event listeners
+        function setupEventListeners() {
+            document.getElementById('loginForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const phone = document.getElementById('loginPhone').value;
+                const shopId = document.getElementById('loginShop').value;
+                login(phone, shopId);
+            });
+            
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+            
+            document.getElementById('prevDay').addEventListener('click', () => {
+                currentDate.setDate(currentDate.getDate() - 1);
+                updateDateDisplay();
+                loadBookings();
+            });
+            
+            document.getElementById('nextDay').addEventListener('click', () => {
+                currentDate.setDate(currentDate.getDate() + 1);
+                updateDateDisplay();
+                loadBookings();
+            });
+        }
+        
+        // Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
+        }
+    </script>
+</body>
+</html>

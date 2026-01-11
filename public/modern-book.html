@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>📅 הזמנת תור | TorLi</title>
+    
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0f0c29">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/logo-192.png">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #667eea;
+            --primary-dark: #764ba2;
+            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --bg-dark: #0f0c29;
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --bg-card-hover: rgba(255, 255, 255, 0.1);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.6);
+            --success: #4CAF50;
+            --error: #f44336;
+            --warning: #ff9800;
+        }
+        
+        body {
+            font-family: 'Heebo', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        /* Header */
+        .header {
+            background: rgba(15, 12, 41, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 1rem 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .header-content {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .logo-section img {
+            width: 40px;
+            height: 40px;
+        }
+        
+        .logo-section h1 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .shop-badge {
+            background: var(--bg-card);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            border: 1px solid var(--border);
+        }
+        
+        .shop-selector {
+            position: relative;
+        }
+        
+        .shop-selector select {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            padding: 0.5rem 1rem;
+            color: var(--text);
+            font-family: 'Heebo', sans-serif;
+            font-size: 0.85rem;
+            cursor: pointer;
+            appearance: none;
+            padding-right: 2.5rem;
+            min-width: 150px;
+        }
+        
+        .shop-selector::after {
+            content: '▼';
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+        }
+        
+        .shop-selector select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        /* Progress Bar */
+        .progress-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+        
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+        }
+        
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 10%;
+            right: 10%;
+            height: 3px;
+            background: var(--border);
+            z-index: 0;
+        }
+        
+        .progress-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 1;
+        }
+        
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+        
+        .progress-step.active .step-circle {
+            background: var(--gradient);
+            border-color: transparent;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .progress-step.completed .step-circle {
+            background: var(--success);
+            border-color: transparent;
+        }
+        
+        .step-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+        
+        .progress-step.active .step-label {
+            color: var(--text);
+            font-weight: 600;
+        }
+        
+        /* Main Content */
+        .main-content {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 1.5rem 2rem;
+        }
+        
+        /* Step Container */
+        .step-container {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        .step-container.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes fadeInUp {
+            from { 
+                opacity: 0; 
+                transform: translateY(30px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+        
+        .step-header {
+            margin-bottom: 1.5rem;
+        }
+        
+        .step-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .step-subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        
+        /* Cards */
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .option-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .option-card:hover::before {
+            left: 100%;
+        }
+        
+        .option-card:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--primary);
+            transform: translateX(-8px) translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+        
+        .option-card.selected {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.25) 0%, rgba(118, 75, 162, 0.25) 100%);
+            border-color: var(--primary);
+            border-width: 2px;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            transform: translateX(-5px);
+            animation: selectedPulse 0.6s ease;
+        }
+        
+        @keyframes selectedPulse {
+            0% { 
+                transform: translateX(-5px) scale(1);
+                box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            }
+            50% { 
+                transform: translateX(-5px) scale(1.02);
+                box-shadow: 0 12px 35px rgba(102, 126, 234, 0.6);
+            }
+            100% { 
+                transform: translateX(-5px) scale(1);
+                box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            }
+        }
+        
+        .option-card.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            width: 28px;
+            height: 28px;
+            background: var(--gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+            animation: checkBounce 0.4s ease;
+        }
+        
+        @keyframes checkBounce {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .option-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--gradient);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            flex-shrink: 0;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .option-card:hover .option-icon {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        .option-card.selected .option-icon {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+        
+        .option-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .option-info h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+            transition: color 0.3s ease;
+        }
+        
+        .option-card.selected .option-info h3 {
+            color: var(--primary);
+        }
+        
+        .option-info p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .option-meta {
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.25rem;
+        }
+        
+        .option-price {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+        }
+        
+        .option-duration {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .option-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            background: rgba(102, 126, 234, 0.15);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: var(--primary);
+            font-weight: 600;
+            margin-top: 0.25rem;
+        }
+        
+        /* Calendar */
+        .calendar-container {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.25rem;
+            border: 1px solid var(--border);
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .calendar-header h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .calendar-nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .calendar-nav button {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+        }
+        
+        .calendar-nav button:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--primary);
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+        }
+        
+        .calendar-day-name {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            padding: 0.5rem 0;
+            font-weight: 500;
+        }
+        
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+        
+        .calendar-day:hover:not(.disabled):not(.empty) {
+            background: rgba(102, 126, 234, 0.3);
+        }
+        
+        .calendar-day.selected {
+            background: var(--gradient);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .calendar-day.today {
+            border: 2px solid var(--primary);
+        }
+        
+        .calendar-day.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        .calendar-day.empty {
+            cursor: default;
+        }
+        
+        /* Time Slots */
+        .time-slots-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+        }
+        
+        .time-slot {
+            padding: 1rem;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+        }
+        
+        .time-slot:hover:not(.disabled) {
+            background: var(--bg-card-hover);
+            border-color: var(--primary);
+        }
+        
+        .time-slot.selected {
+            background: var(--gradient);
+            border-color: transparent;
+            color: white;
+        }
+        
+        .time-slot.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            text-decoration: line-through;
+        }
+        
+        /* Form Fields */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: 'Heebo', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(102, 126, 234, 0.1);
+        }
+        
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+        
+        /* Summary Card */
+        .summary-card {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .summary-row:last-child {
+            border-bottom: none;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+        
+        .summary-label {
+            color: var(--text-muted);
+        }
+        
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Heebo', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: var(--gradient);
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--bg-card-hover);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-row {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .btn-row .btn {
+            flex: 1;
+        }
+        
+        /* Success Screen */
+        .success-screen {
+            text-align: center;
+            padding: 2rem 0;
+        }
+        
+        .success-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            animation: successBounce 0.6s ease;
+        }
+        
+        @keyframes successBounce {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .success-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+        
+        .success-subtitle {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+        
+        .confirmation-code {
+            background: var(--gradient);
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            display: inline-block;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+        }
+        
+        .notification-badges {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .notification-badge {
+            padding: 0.75rem 1.25rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .notification-badge.whatsapp {
+            background: rgba(37, 211, 102, 0.2);
+            color: #25D366;
+        }
+        
+        .notification-badge.email {
+            background: rgba(74, 144, 226, 0.2);
+            color: #4A90E2;
+        }
+        
+        /* Loading */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Error */
+        .error-message {
+            background: rgba(244, 67, 54, 0.1);
+            border: 1px solid rgba(244, 67, 54, 0.3);
+            color: #ff6b6b;
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        
+        /* No Data */
+        .no-data {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+        }
+        
+        .no-data-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 480px) {
+            .time-slots-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .calendar-day {
+                font-size: 0.8rem;
+            }
+            
+            .btn-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="TorLi">
+                <h1>TorLi</h1>
+            </div>
+            <div class="shop-selector">
+                <select id="shopSelector">
+                    <option value="">טוען...</option>
+                </select>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Progress Steps -->
+    <div class="progress-container">
+        <div class="progress-steps">
+            <div class="progress-step active" data-step="1">
+                <div class="step-circle">1</div>
+                <span class="step-label">שירות</span>
+            </div>
+            <div class="progress-step" data-step="2">
+                <div class="step-circle">2</div>
+                <span class="step-label">ספר/ית</span>
+            </div>
+            <div class="progress-step" data-step="3">
+                <div class="step-circle">3</div>
+                <span class="step-label">תאריך</span>
+            </div>
+            <div class="progress-step" data-step="4">
+                <div class="step-circle">4</div>
+                <span class="step-label">שעה</span>
+            </div>
+            <div class="progress-step" data-step="5">
+                <div class="step-circle">5</div>
+                <span class="step-label">פרטים</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Step 1: Services -->
+        <div class="step-container active" id="step1">
+            <div class="step-header">
+                <h2 class="step-title">💇 בחר שירות</h2>
+                <p class="step-subtitle">איזה טיפול תרצה לקבל?</p>
+            </div>
+            <div class="options-grid" id="servicesGrid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <span>טוען שירותים...</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Step 2: Barbers -->
+        <div class="step-container" id="step2">
+            <div class="step-header">
+                <h2 class="step-title">👨‍🦰 בחר ספר/ית</h2>
+                <p class="step-subtitle">מי יטפל בך?</p>
+            </div>
+            <div class="options-grid" id="barbersGrid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <span>טוען צוות...</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Step 3: Date -->
+        <div class="step-container" id="step3">
+            <div class="step-header">
+                <h2 class="step-title">📅 בחר תאריך</h2>
+                <p class="step-subtitle">מתי נוח לך?</p>
+            </div>
+            <div class="calendar-container">
+                <div class="calendar-header">
+                    <button class="calendar-nav" id="prevMonth">◀</button>
+                    <h3 id="calendarMonth">דצמבר 2024</h3>
+                    <button class="calendar-nav" id="nextMonth">▶</button>
+                </div>
+                <div class="calendar-grid" id="calendarGrid"></div>
+            </div>
+        </div>
+        
+        <!-- Step 4: Time -->
+        <div class="step-container" id="step4">
+            <div class="step-header">
+                <h2 class="step-title">⏰ בחר שעה</h2>
+                <p class="step-subtitle" id="selectedDateText">שעות פנויות</p>
+            </div>
+            <div class="time-slots-grid" id="timeSlotsGrid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <span>טוען שעות...</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Step 5: Details -->
+        <div class="step-container" id="step5">
+            <div class="step-header">
+                <h2 class="step-title">👤 פרטים אישיים</h2>
+                <p class="step-subtitle">נשאר רק למלא את הפרטים</p>
+            </div>
+            
+            <div class="form-group">
+                <label>שם מלא *</label>
+                <input type="text" class="form-input" id="customerName" placeholder="השם שלך">
+            </div>
+            
+            <div class="form-group">
+                <label>טלפון *</label>
+                <input type="tel" class="form-input" id="customerPhone" placeholder="050-1234567">
+            </div>
+            
+            <div class="form-group">
+                <label>אימייל</label>
+                <input type="email" class="form-input" id="customerEmail" placeholder="email@example.com">
+            </div>
+            
+            <div class="form-group">
+                <label>הערות</label>
+                <input type="text" class="form-input" id="customerNotes" placeholder="הערות נוספות (אופציונלי)">
+            </div>
+            
+            <div class="summary-card">
+                <h3 style="margin-bottom: 1rem; font-size: 1.1rem;">📋 סיכום ההזמנה</h3>
+                <div class="summary-row">
+                    <span class="summary-label">💇 שירות</span>
+                    <span id="sumService">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">👨‍🦰 ספר/ית</span>
+                    <span id="sumBarber">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">📅 תאריך</span>
+                    <span id="sumDate">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">⏰ שעה</span>
+                    <span id="sumTime">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">💰 מחיר</span>
+                    <span id="sumPrice">-</span>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary" id="confirmBtn" disabled>
+                ✅ אשר הזמנה
+            </button>
+        </div>
+        
+        <!-- Success Screen -->
+        <div class="step-container" id="stepSuccess">
+            <div class="success-screen">
+                <div class="success-icon">🎉</div>
+                <h2 class="success-title">התור נקבע בהצלחה!</h2>
+                <p class="success-subtitle">פרטי האישור נשלחו אליך</p>
+                
+                <div class="confirmation-code" id="confirmationCode">#TL-0000</div>
+                
+                <div class="summary-card">
+                    <div class="summary-row">
+                        <span class="summary-label">📅 תאריך</span>
+                        <span id="successDate">-</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">⏰ שעה</span>
+                        <span id="successTime">-</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">💇 שירות</span>
+                        <span id="successService">-</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">👨‍🦰 ספר/ית</span>
+                        <span id="successBarber">-</span>
+                    </div>
+                </div>
+                
+                <div class="notification-badges" id="notificationBadges"></div>
+                
+                <div class="btn-row" style="margin-top: 2rem;">
+                    <button class="btn btn-primary" onclick="location.reload()">
+                        📅 הזמן תור נוסף
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation Buttons -->
+        <div class="btn-row" id="navButtons">
+            <button class="btn btn-secondary" id="prevBtn" style="display: none;">
+                ◀ הקודם
+            </button>
+            <button class="btn btn-primary" id="nextBtn" disabled>
+                הבא ▶
+            </button>
+        </div>
+    </main>
+    
+    <script>
+        // State
+        const state = {
+            shopId: new URLSearchParams(window.location.search).get('shopId') || 1,
+            currentStep: 1,
+            services: [],
+            barbers: [],
+            selectedService: null,
+            selectedBarber: null,
+            selectedDate: null,
+            selectedTime: null,
+            currentMonth: new Date().getMonth(),
+            currentYear: new Date().getFullYear()
+        };
+        
+        // API Base
+        const API = '';
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadShopInfo();
+            await loadServices();
+            await loadBarbers();
+            generateCalendar();
+            setupEventListeners();
+        });
+        
+        // Load shop info
+        async function loadShopInfo() {
+            const selector = document.getElementById('shopSelector');
+            
+            try {
+                // Load all shops
+                const shopsRes = await fetch(`${API}/api/shops`);
+                const shops = await shopsRes.json();
+                
+                if (shops && shops.length > 0) {
+                    selector.innerHTML = shops.map(s => 
+                        `<option value="${s.id}" ${s.id == state.shopId ? 'selected' : ''}>${s.name || `עסק ${s.id}`}</option>`
+                    ).join('');
+                    
+                    // Load current shop details
+                    const res = await fetch(`${API}/api/shops/${state.shopId}`);
+                    const shop = await res.json();
+                    if (shop) {
+                        // Shop name is already in dropdown
+                    }
+                } else {
+                    selector.innerHTML = `<option value="${state.shopId}">מספרה</option>`;
+                }
+            } catch (e) {
+                console.error('Error loading shops:', e);
+                selector.innerHTML = `<option value="${state.shopId}">מספרה</option>`;
+            }
+            
+            // Add change listener
+            selector.addEventListener('change', (e) => {
+                const newShopId = parseInt(e.target.value);
+                if (newShopId && newShopId !== state.shopId) {
+                    state.shopId = newShopId;
+                    // Update URL
+                    const url = new URL(window.location);
+                    url.searchParams.set('shopId', newShopId);
+                    window.history.pushState({}, '', url);
+                    // Reload data
+                    loadServices();
+                    loadBarbers();
+                    // Reset selections
+                    state.selectedService = null;
+                    state.selectedBarber = null;
+                    state.selectedDate = null;
+                    state.selectedTime = null;
+                    goToStep(1);
+                }
+            });
+        }
+        
+        // Load services
+        async function loadServices() {
+            const grid = document.getElementById('servicesGrid');
+            try {
+                const res = await fetch(`${API}/api/shops/${state.shopId}/services`);
+                
+                if (!res.ok) {
+                    throw new Error('Failed to load services');
+                }
+                
+                state.services = await res.json();
+                
+                // If no services, use demo services
+                if (!state.services || state.services.length === 0) {
+                    console.log('No services found, using demo services');
+                    state.services = [
+                        { id: 1, name: 'תספורת גברים', duration: 30, price: 50 },
+                        { id: 2, name: 'תספורת נשים', duration: 45, price: 80 },
+                        { id: 3, name: 'תספורת + זקן', duration: 45, price: 70 },
+                        { id: 4, name: 'צביעת שיער', duration: 90, price: 200 },
+                        { id: 5, name: 'גילוח', duration: 20, price: 30 }
+                    ];
+                }
+                
+                // Helper function to get icon and color for service
+                const getServiceIcon = (name) => {
+                    const lowerName = name.toLowerCase();
+                    if (lowerName.includes('גברים') || lowerName.includes('גבר')) return '👨‍💼';
+                    if (lowerName.includes('נשים') || lowerName.includes('אישה')) return '👩‍💼';
+                    if (lowerName.includes('זקן') || lowerName.includes('עיצוב זקן')) return '🧔';
+                    if (lowerName.includes('צביע') || lowerName.includes('צבע')) return '🎨';
+                    if (lowerName.includes('גילוח') || lowerName.includes('גלח')) return '🪒';
+                    if (lowerName.includes('טיפוח') || lowerName.includes('טיפול')) return '✨';
+                    if (lowerName.includes('יופי') || lowerName.includes('מסאז')) return '💆';
+                    return '💇';
+                };
+                
+                grid.innerHTML = state.services.map((s, index) => {
+                    const duration = s.duration || s.duration_minutes || 30;
+                    const icon = getServiceIcon(s.name);
+                    return `
+                        <div class="option-card" data-id="${s.id}" style="animation: fadeInUp 0.4s ease ${index * 0.1}s both;">
+                            <div class="option-icon">${icon}</div>
+                            <div class="option-info">
+                                <h3>${s.name}</h3>
+                                <p>
+                                    <span class="option-duration">⏱️ ${duration} דקות</span>
+                                </p>
+                            </div>
+                            <div class="option-meta">
+                                <div class="option-price">₪${s.price || 0}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                attachCardListeners('servicesGrid', 'selectedService', state.services);
+            } catch (e) {
+                console.error('Error loading services:', e);
+                // Use demo services on error
+                state.services = [
+                    { id: 1, name: 'תספורת גברים', duration: 30, price: 50 },
+                    { id: 2, name: 'תספורת נשים', duration: 45, price: 80 },
+                    { id: 3, name: 'תספורת + זקן', duration: 45, price: 70 },
+                    { id: 4, name: 'צביעת שיער', duration: 90, price: 200 },
+                    { id: 5, name: 'גילוח', duration: 20, price: 30 }
+                ];
+                
+                // Helper function to get icon for service
+                const getServiceIcon = (name) => {
+                    const lowerName = name.toLowerCase();
+                    if (lowerName.includes('גברים') || lowerName.includes('גבר')) return '👨‍💼';
+                    if (lowerName.includes('נשים') || lowerName.includes('אישה')) return '👩‍💼';
+                    if (lowerName.includes('זקן') || lowerName.includes('עיצוב זקן')) return '🧔';
+                    if (lowerName.includes('צביע') || lowerName.includes('צבע')) return '🎨';
+                    if (lowerName.includes('גילוח') || lowerName.includes('גלח')) return '🪒';
+                    if (lowerName.includes('טיפוח') || lowerName.includes('טיפול')) return '✨';
+                    if (lowerName.includes('יופי') || lowerName.includes('מסאז')) return '💆';
+                    return '💇';
+                };
+                
+                grid.innerHTML = state.services.map((s, index) => {
+                    const duration = s.duration || 30;
+                    const icon = getServiceIcon(s.name);
+                    return `
+                        <div class="option-card" data-id="${s.id}" style="animation: fadeInUp 0.4s ease ${index * 0.1}s both;">
+                            <div class="option-icon">${icon}</div>
+                            <div class="option-info">
+                                <h3>${s.name}</h3>
+                                <p>
+                                    <span class="option-duration">⏱️ ${duration} דקות</span>
+                                </p>
+                            </div>
+                            <div class="option-meta">
+                                <div class="option-price">₪${s.price}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                attachCardListeners('servicesGrid', 'selectedService', state.services);
+            }
+        }
+        
+        // Load barbers
+        async function loadBarbers() {
+            const grid = document.getElementById('barbersGrid');
+            try {
+                const res = await fetch(`${API}/api/shops/${state.shopId}/barbers`);
+                
+                if (!res.ok) {
+                    throw new Error('Failed to load barbers');
+                }
+                
+                state.barbers = await res.json();
+                
+                // If no barbers, use demo barbers
+                if (!state.barbers || state.barbers.length === 0) {
+                    console.log('No barbers found, using demo barbers');
+                    state.barbers = [
+                        { id: 1, name: 'דוד הספר', specialties: 'תספורת, זקן, צביעה' },
+                        { id: 2, name: 'שרה המספרה', specialties: 'תספורת נשים, צביעה' },
+                        { id: 3, name: 'יוסי מזרחי', specialties: 'תספורת קלאסית, גילוח' }
+                    ];
+                }
+                
+                grid.innerHTML = state.barbers.map((b, index) => {
+                    const icon = b.name && (b.name.includes('שרה') || b.name.includes('נשים')) ? '👩‍💼' : '👨‍💼';
+                    return `
+                        <div class="option-card" data-id="${b.id}" style="animation: fadeInUp 0.4s ease ${index * 0.1}s both;">
+                            <div class="option-icon">${icon}</div>
+                            <div class="option-info">
+                                <h3>${b.name}</h3>
+                                <p>
+                                    <span class="option-duration">${b.specialties || 'כל השירותים'}</span>
+                                </p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                attachCardListeners('barbersGrid', 'selectedBarber', state.barbers);
+            } catch (e) {
+                console.error('Error loading barbers:', e);
+                // Use demo barbers on error
+                state.barbers = [
+                    { id: 1, name: 'דוד הספר', specialties: 'תספורת, זקן, צביעה' },
+                    { id: 2, name: 'שרה המספרה', specialties: 'תספורת נשים, צביעה' },
+                    { id: 3, name: 'יוסי מזרחי', specialties: 'תספורת קלאסית, גילוח' }
+                ];
+                
+                grid.innerHTML = state.barbers.map((b, index) => {
+                    const icon = b.name && (b.name.includes('שרה') || b.name.includes('נשים')) ? '👩‍💼' : '👨‍💼';
+                    return `
+                        <div class="option-card" data-id="${b.id}" style="animation: fadeInUp 0.4s ease ${index * 0.1}s both;">
+                            <div class="option-icon">${icon}</div>
+                            <div class="option-info">
+                                <h3>${b.name}</h3>
+                                <p>
+                                    <span class="option-duration">${b.specialties || 'כל השירותים'}</span>
+                                </p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                attachCardListeners('barbersGrid', 'selectedBarber', state.barbers);
+            }
+        }
+        
+        // Attach card listeners
+        function attachCardListeners(gridId, stateKey, items) {
+            const grid = document.getElementById(gridId);
+            grid.querySelectorAll('.option-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    grid.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    state[stateKey] = items.find(i => i.id == card.dataset.id);
+                    updateNextButton();
+                });
+            });
+        }
+        
+        // Generate calendar
+        function generateCalendar() {
+            const months = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+            const days = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+            
+            document.getElementById('calendarMonth').textContent = `${months[state.currentMonth]} ${state.currentYear}`;
+            
+            const firstDay = new Date(state.currentYear, state.currentMonth, 1).getDay();
+            const daysInMonth = new Date(state.currentYear, state.currentMonth + 1, 0).getDate();
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            let html = days.map(d => `<div class="calendar-day-name">${d}</div>`).join('');
+            
+            for (let i = 0; i < firstDay; i++) {
+                html += '<div class="calendar-day empty"></div>';
+            }
+            
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(state.currentYear, state.currentMonth, day);
+                const dateStr = `${state.currentYear}-${String(state.currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const isToday = date.getTime() === today.getTime();
+                const isPast = date < today;
+                const isSaturday = date.getDay() === 6;
+                
+                html += `
+                    <div class="calendar-day ${isPast || isSaturday ? 'disabled' : ''} ${isToday ? 'today' : ''}" 
+                         data-date="${dateStr}">
+                        ${day}
+                    </div>
+                `;
+            }
+            
+            document.getElementById('calendarGrid').innerHTML = html;
+            
+            document.querySelectorAll('.calendar-day:not(.disabled):not(.empty)').forEach(day => {
+                day.addEventListener('click', () => {
+                    document.querySelectorAll('.calendar-day').forEach(d => d.classList.remove('selected'));
+                    day.classList.add('selected');
+                    state.selectedDate = day.dataset.date;
+                    updateNextButton();
+                });
+            });
+        }
+        
+        // Load time slots
+        async function loadTimeSlots() {
+            const grid = document.getElementById('timeSlotsGrid');
+            grid.innerHTML = `<div class="loading"><div class="spinner"></div><span>טוען שעות...</span></div>`;
+            
+            const dateObj = new Date(state.selectedDate);
+            document.getElementById('selectedDateText').textContent = `שעות פנויות ל-${dateObj.toLocaleDateString('he-IL')}`;
+            
+            try {
+                const res = await fetch(`${API}/api/shops/${state.shopId}/slots?date=${state.selectedDate}&barberId=${state.selectedBarber?.id || ''}`);
+                
+                if (!res.ok) {
+                    throw new Error('Failed to load slots');
+                }
+                
+                const slots = await res.json();
+                console.log('Raw slots from API:', slots);
+                
+                // Normalize slots format
+                const normalizedSlots = (slots || []).map(slot => {
+                    if (typeof slot === 'string') {
+                        return { time: slot, available: true };
+                    }
+                    if (slot && typeof slot === 'object') {
+                        if (slot.time && typeof slot.time === 'string') {
+                            return { time: slot.time, available: slot.available !== false };
+                        }
+                        if (slot.start_time && typeof slot.start_time === 'string') {
+                            return { time: slot.start_time, available: slot.available !== false };
+                        }
+                        // If it's an object but no time property, try to construct it
+                        if (slot.hour !== undefined) {
+                            const h = String(slot.hour).padStart(2, '0');
+                            const m = String(slot.minute || 0).padStart(2, '0');
+                            return { time: `${h}:${m}`, available: slot.available !== false };
+                        }
+                    }
+                    console.warn('Could not normalize slot:', slot);
+                    return null;
+                }).filter(s => s !== null);
+                
+                console.log('Normalized slots:', normalizedSlots);
+                
+                if (normalizedSlots.length === 0) {
+                    // Generate default slots
+                    const defaultSlots = [];
+                    for (let h = 9; h < 20; h++) {
+                        for (let m = 0; m < 60; m += 30) {
+                            const timeStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+                            defaultSlots.push({ 
+                                time: timeStr,
+                                available: Math.random() > 0.3
+                            });
+                        }
+                    }
+                    console.log('Generated default slots:', defaultSlots.slice(0, 5)); // Log first 5
+                    renderTimeSlots(defaultSlots);
+                } else {
+                    renderTimeSlots(normalizedSlots);
+                }
+            } catch (e) {
+                console.log('Error loading slots, using demo slots:', e);
+                // Generate demo slots on error
+                const demoSlots = [];
+                for (let h = 9; h < 20; h++) {
+                    for (let m = 0; m < 60; m += 30) {
+                        demoSlots.push({ 
+                            time: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`,
+                            available: Math.random() > 0.3
+                        });
+                    }
+                }
+                renderTimeSlots(demoSlots);
+            }
+        }
+        
+        function renderTimeSlots(slots) {
+            const grid = document.getElementById('timeSlotsGrid');
+            
+            console.log('renderTimeSlots called with:', slots?.slice(0, 3)); // Log first 3
+            
+            if (!slots || slots.length === 0) {
+                grid.innerHTML = '<div class="no-data"><div class="no-data-icon">⏰</div><p>אין שעות זמינות</p></div>';
+                return;
+            }
+            
+            // Helper function to extract time from slot object
+            const getTime = (slot) => {
+                // If it's already a string, return it
+                if (typeof slot === 'string') {
+                    // Validate it's a time format
+                    if (/^\d{1,2}:\d{2}$/.test(slot)) {
+                        return slot;
+                    }
+                }
+                
+                // If it's an object, try different properties
+                if (typeof slot === 'object' && slot !== null) {
+                    if (slot.time && typeof slot.time === 'string') {
+                        return slot.time;
+                    }
+                    if (slot.start_time && typeof slot.start_time === 'string') {
+                        return slot.start_time;
+                    }
+                    if (slot.hour !== undefined) {
+                        const h = String(slot.hour).padStart(2, '0');
+                        const m = String(slot.minute || 0).padStart(2, '0');
+                        return `${h}:${m}`;
+                    }
+                }
+                
+                // Fallback - should not happen if slots are generated correctly
+                console.warn('Could not extract time from slot:', slot);
+                return null;
+            };
+            
+            const validSlots = slots
+                .map(s => {
+                    const time = getTime(s);
+                    if (!time) return null;
+                    const isAvailable = s.available !== false && s.disabled !== true;
+                    return { time, isAvailable };
+                })
+                .filter(s => s !== null);
+            
+            if (validSlots.length === 0) {
+                grid.innerHTML = '<div class="no-data"><div class="no-data-icon">⏰</div><p>אין שעות זמינות</p></div>';
+                return;
+            }
+            
+            grid.innerHTML = validSlots.map(s => `
+                <div class="time-slot ${s.isAvailable ? '' : 'disabled'}" data-time="${s.time}">
+                    ${s.time}
+                </div>
+            `).join('');
+            
+            grid.querySelectorAll('.time-slot:not(.disabled)').forEach(slot => {
+                slot.addEventListener('click', () => {
+                    grid.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+                    slot.classList.add('selected');
+                    state.selectedTime = slot.dataset.time;
+                    updateNextButton();
+                });
+            });
+        }
+        
+        // Update summary
+        function updateSummary() {
+            document.getElementById('sumService').textContent = state.selectedService?.name || '-';
+            document.getElementById('sumBarber').textContent = state.selectedBarber?.name || '-';
+            document.getElementById('sumDate').textContent = state.selectedDate ? new Date(state.selectedDate).toLocaleDateString('he-IL') : '-';
+            document.getElementById('sumTime').textContent = state.selectedTime || '-';
+            document.getElementById('sumPrice').textContent = state.selectedService ? `₪${state.selectedService.price}` : '-';
+        }
+        
+        // Book appointment
+        async function bookAppointment() {
+            const confirmBtn = document.getElementById('confirmBtn');
+            confirmBtn.disabled = true;
+            confirmBtn.innerHTML = '<div class="spinner" style="width:20px;height:20px;margin:0;"></div> שולח...';
+            
+            const customerName = document.getElementById('customerName').value;
+            const customerPhone = document.getElementById('customerPhone').value;
+            const customerEmail = document.getElementById('customerEmail').value;
+            const customerNotes = document.getElementById('customerNotes').value;
+            
+            const startISO = new Date(`${state.selectedDate}T${state.selectedTime}:00`).toISOString();
+            
+            try {
+                const res = await fetch(`${API}/api/shops/${state.shopId}/book`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        customer_name: customerName,
+                        customer_phone: customerPhone,
+                        customer_email: customerEmail,
+                        barber_id: state.selectedBarber?.id,
+                        start_iso: startISO,
+                        notes: customerNotes
+                    })
+                });
+                
+                const result = await res.json();
+                
+                if (res.ok) {
+                    // Success
+                    document.getElementById('confirmationCode').textContent = `#TL-${result.bookingId || Date.now()}`;
+                    document.getElementById('successDate').textContent = new Date(state.selectedDate).toLocaleDateString('he-IL');
+                    document.getElementById('successTime').textContent = state.selectedTime;
+                    document.getElementById('successService').textContent = state.selectedService?.name;
+                    document.getElementById('successBarber').textContent = state.selectedBarber?.name;
+                    
+                    // Show notification badges - only if actually sent
+                    const badges = [];
+                    if (result.notifications) {
+                        result.notifications.forEach(n => {
+                            // Only show if actually sent (not just console log)
+                            const actuallySent = n.sent === true || (n.success === true && n.method !== 'console');
+                            
+                            if (n.method === 'whatsapp' && actuallySent) {
+                                badges.push('<span class="notification-badge whatsapp">📱 WhatsApp נשלח</span>');
+                            }
+                            if (n.method === 'sms' && actuallySent) {
+                                badges.push('<span class="notification-badge whatsapp">📱 SMS נשלח</span>');
+                            }
+                            if (n.method === 'email' && actuallySent) {
+                                badges.push('<span class="notification-badge email">📧 Email נשלח</span>');
+                            }
+                        });
+                    }
+                    document.getElementById('notificationBadges').innerHTML = badges.join('');
+                    
+                    showStep('stepSuccess');
+                    document.getElementById('navButtons').style.display = 'none';
+                } else {
+                    throw new Error(result.error || 'שגיאה בהזמנה');
+                }
+            } catch (e) {
+                alert('שגיאה: ' + e.message);
+                confirmBtn.disabled = false;
+                confirmBtn.innerHTML = '✅ אשר הזמנה';
+            }
+        }
+        
+        // Navigation
+        function goToStep(step) {
+            state.currentStep = step;
+            
+            document.querySelectorAll('.step-container').forEach(s => s.classList.remove('active'));
+            document.getElementById(`step${step}`).classList.add('active');
+            
+            document.querySelectorAll('.progress-step').forEach((s, i) => {
+                s.classList.remove('active', 'completed');
+                if (i + 1 < step) s.classList.add('completed');
+                if (i + 1 === step) s.classList.add('active');
+            });
+            
+            document.getElementById('prevBtn').style.display = step > 1 ? 'flex' : 'none';
+            document.getElementById('navButtons').style.display = step <= 5 ? 'flex' : 'none';
+            
+            if (step === 4 && state.selectedDate) {
+                loadTimeSlots();
+            }
+            
+            if (step === 5) {
+                updateSummary();
+                document.getElementById('nextBtn').style.display = 'none';
+            } else {
+                document.getElementById('nextBtn').style.display = 'flex';
+            }
+            
+            updateNextButton();
+        }
+        
+        function showStep(stepId) {
+            document.querySelectorAll('.step-container').forEach(s => s.classList.remove('active'));
+            document.getElementById(stepId).classList.add('active');
+        }
+        
+        function updateNextButton() {
+            const nextBtn = document.getElementById('nextBtn');
+            const confirmBtn = document.getElementById('confirmBtn');
+            let canProceed = false;
+            
+            switch (state.currentStep) {
+                case 1: canProceed = state.selectedService !== null; break;
+                case 2: canProceed = state.selectedBarber !== null; break;
+                case 3: canProceed = state.selectedDate !== null; break;
+                case 4: canProceed = state.selectedTime !== null; break;
+                case 5: 
+                    canProceed = document.getElementById('customerName').value && 
+                                 document.getElementById('customerPhone').value;
+                    confirmBtn.disabled = !canProceed;
+                    break;
+            }
+            
+            nextBtn.disabled = !canProceed;
+        }
+        
+        // Event listeners
+        function setupEventListeners() {
+            document.getElementById('nextBtn').addEventListener('click', () => {
+                if (state.currentStep < 5) {
+                    goToStep(state.currentStep + 1);
+                }
+            });
+            
+            document.getElementById('prevBtn').addEventListener('click', () => {
+                if (state.currentStep > 1) {
+                    goToStep(state.currentStep - 1);
+                }
+            });
+            
+            document.getElementById('confirmBtn').addEventListener('click', bookAppointment);
+            
+            document.getElementById('prevMonth').addEventListener('click', () => {
+                state.currentMonth--;
+                if (state.currentMonth < 0) {
+                    state.currentMonth = 11;
+                    state.currentYear--;
+                }
+                generateCalendar();
+            });
+            
+            document.getElementById('nextMonth').addEventListener('click', () => {
+                state.currentMonth++;
+                if (state.currentMonth > 11) {
+                    state.currentMonth = 0;
+                    state.currentYear++;
+                }
+                generateCalendar();
+            });
+            
+            ['customerName', 'customerPhone', 'customerEmail'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updateNextButton);
+            });
+        }
+        
+        // Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
+        }
+    </script>
+</body>
+</html>

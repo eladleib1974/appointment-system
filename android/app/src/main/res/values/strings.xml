@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">תורים</string>
+    <string name="title_activity_main">תורים</string>
+    <string name="package_name">com.torim.app</string>
+    <string name="custom_url_scheme">com.torim.app</string>
+</resources>

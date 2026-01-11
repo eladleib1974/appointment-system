@@ -1,0 +1,1686 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>ניהול תורים - Admin (MVP)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      max-width:900px; 
+      margin:20px auto; 
+      padding:10px; 
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    h1, h2, h3 { color: #333; margin-bottom: 15px; }
+    label { display:block; margin-top:10px; font-weight: bold; }
+    input, select, textarea { 
+      width:100%; 
+      padding:8px; 
+      margin-top:4px; 
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    button { 
+      padding:10px 16px; 
+      margin:10px 5px 10px 0; 
+      background: #007cba;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover { background: #005a87; }
+    .btn-danger { background: #dc3545; }
+    .btn-danger:hover { background: #c82333; }
+    .small { font-size:0.9em; color:#666; }
+    .tabs {
+      display: flex;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #ddd;
+    }
+    .tab {
+      padding: 10px 20px;
+      background: #f8f9fa;
+      border: 1px solid #ddd;
+      cursor: pointer;
+      margin-left: 5px;
+    }
+    .tab.active {
+      background: #007cba;
+      color: white;
+      border-bottom: 2px solid #007cba;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      padding: 10px;
+      text-align: right;
+      border-bottom: 1px solid #ddd;
+    }
+    th {
+      background: #f8f9fa;
+      font-weight: bold;
+    }
+    tr:hover {
+      background: #f8f9fa;
+    }
+    .status-confirmed { color: #28a745; font-weight: bold; }
+    .status-reminded { color: #ffc107; font-weight: bold; }
+    .status-cancelled { color: #dc3545; font-weight: bold; }
+    .message {
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 4px;
+    }
+    .message.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .message.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    
+    /* Calendar Styles */
+    .calendar-container {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .calendar-nav {
+      background: #007cba;
+      color: white;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .calendar-nav:hover {
+      background: #005a87;
+    }
+    .staff-filter {
+      margin-bottom: 20px;
+    }
+    .staff-filter select {
+      width: 200px;
+    }
+    .admin-calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 1px;
+      background: #ddd;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .admin-calendar-day-header {
+      background: #007cba;
+      color: white;
+      padding: 10px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .admin-calendar-day {
+      background: white;
+      min-height: 80px;
+      padding: 8px;
+      position: relative;
+      cursor: pointer;
+    }
+    .admin-calendar-day:hover {
+      background: #f8f9fa;
+    }
+    .admin-calendar-day.other-month {
+      background: #f8f9fa;
+      color: #999;
+    }
+    .admin-calendar-day.today {
+      background: #fff3cd;
+      border: 2px solid #ffc107;
+    }
+    .admin-calendar-day.has-appointments {
+      background: #e7f3ff;
+    }
+    .admin-day-number {
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    .admin-day-appointments {
+      font-size: 0.8rem;
+      color: #007cba;
+    }
+    .admin-appointment-item {
+      margin-bottom: 2px;
+      padding: 2px 4px;
+      background: #007cba;
+      color: white;
+      border-radius: 3px;
+      font-size: 0.7rem;
+    }
+    
+    /* Create New Business - Prominent Style */
+    .new-shop-box {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 12px;
+      padding: 25px;
+      margin: 20px 0;
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    }
+    .new-shop-box h3 {
+      color: white;
+      font-size: 1.5rem;
+      margin: 0 0 15px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .new-shop-box label {
+      color: white;
+      font-size: 1.1rem;
+    }
+    .new-shop-box input {
+      padding: 14px;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+    .new-shop-box input:focus {
+      outline: 3px solid #ffd700;
+    }
+    .btn-create-shop {
+      background: linear-gradient(135deg, #f5af19 0%, #f12711 100%);
+      color: white;
+      font-size: 1.2rem;
+      font-weight: bold;
+      padding: 15px 30px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 15px rgba(241, 39, 17, 0.4);
+    }
+    .btn-create-shop:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(241, 39, 17, 0.5);
+      background: linear-gradient(135deg, #f12711 0%, #f5af19 100%);
+    }
+  </style>
+</head>
+<body>
+  <h1>🏪 ניהול מערכת תורים</h1>
+  
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('setup')">עסקים</div>
+    <div class="tab" onclick="showTab('availability')">זמינות</div>
+    <div class="tab" onclick="showTab('services')">שירותים</div>
+    <div class="tab" onclick="showTab('customers')">לקוחות</div>
+    <div class="tab" onclick="showTab('bookings')">תורים</div>
+    <div class="tab" onclick="showTab('statistics')">דוחות</div>
+    <div class="tab" onclick="showTab('notifications')">🔔 התראות</div>
+    <div class="tab" onclick="showTab('calendar')">יומן</div>
+    <div class="tab" onclick="showTab('calendar-view')">🗓️ לוח שנה</div>
+    <div class="tab" onclick="showTab('support')">תמיכה</div>
+    <div class="tab" onclick="showTab('links')">קישורים</div>
+  </div>
+
+  <!-- Setup Tab -->
+  <div id="setup" class="tab-content active">
+    <div class="container">
+      <h2>🏢 ניהול עסקים</h2>
+      <div id="setupMessage"></div>
+      
+      <div id="existingShops"></div>
+      
+      <div id="newShopForm" class="new-shop-box">
+        <h3>🏪 צור עסק חדש</h3>
+        <label>שם העסק
+          <input id="shopName" placeholder="לדוגמה: ברוך ספר גברים" />
+        </label>
+        <button id="createShop" class="btn-create-shop">➕ צור עסק חדש</button>
+      </div>
+      
+      <div id="shopInfo"></div>
+    </div>
+  </div>
+
+  <!-- Availability Tab -->
+  <div id="availability" class="tab-content">
+    <div class="container">
+      <h2>הגדרת זמינות</h2>
+      <div id="availabilityMessage"></div>
+      <p class="small">בחר יום, שעות ואורך פגישה</p>
+      <label>יום בשבוע
+        <select id="dow">
+          <option value="0">ראשון</option>
+          <option value="1">שני</option>
+          <option value="2">שלישי</option>
+          <option value="3">רביעי</option>
+          <option value="4">חמישי</option>
+          <option value="5">שישי</option>
+          <option value="6">שבת</option>
+        </select>
+      </label>
+      <label>שעת התחלה <input id="startTime" type="time" value="09:00"/></label>
+      <label>שעת סיום <input id="endTime" type="time" value="17:00"/></label>
+      <label>אורך פגישה (דקות) <input id="slot" type="number" value="30"/></label>
+      <button id="addAvail">הוסף זמינות</button>
+      
+      <div id="availabilityList"></div>
+    </div>
+  </div>
+
+  <!-- Bookings Tab -->
+  <div id="bookings" class="tab-content">
+    <div class="container">
+      <h2>📅 ניהול תורים</h2>
+      <div id="bookingsMessage"></div>
+      <button onclick="loadBookings()">🔄 רענן רשימה</button>
+      <button onclick="exportBookings()" class="btn-secondary">📊 ייצא לקובץ</button>
+      
+      <div id="bookingsStats" style="margin: 15px 0; padding: 10px; background: #e7f3ff; border-radius: 4px;"></div>
+      
+      <table id="bookingsTable">
+        <thead>
+          <tr>
+            <th>מספר</th>
+            <th>תאריך ושעה</th>
+            <th>שם לקוח</th>
+            <th>טלפון</th>
+            <th>אימייל</th>
+            <th>סטטוס</th>
+            <th>נוצר ב</th>
+            <th>פעולות</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Services Tab -->
+  <div id="services" class="tab-content">
+    <div class="container">
+      <h2>🛠️ ניהול שירותים</h2>
+      <div id="servicesMessage"></div>
+      
+      <h3>הוסף שירות חדש</h3>
+      <form id="serviceForm">
+        <div class="grid">
+          <div class="form-group">
+            <label>שם השירות</label>
+            <input id="serviceName" placeholder="לדוגמה: תספורת גברים" required>
+          </div>
+          <div class="form-group">
+            <label>משך זמן (דקות)</label>
+            <input id="serviceDuration" type="number" value="30" required>
+          </div>
+          <div class="form-group">
+            <label>מחיר (₪)</label>
+            <input id="servicePrice" type="number" step="0.01" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label>צבע</label>
+            <input id="serviceColor" type="color" value="#007cba">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>תיאור</label>
+          <textarea id="serviceDescription" rows="3" placeholder="תיאור השירות..."></textarea>
+        </div>
+        <button type="submit">הוסף שירות</button>
+      </form>
+      
+      <div id="servicesList"></div>
+    </div>
+  </div>
+
+  <!-- Customers Tab -->
+  <div id="customers" class="tab-content">
+    <div class="container">
+      <h2>👥 ניהול לקוחות</h2>
+      <div id="customersMessage"></div>
+      
+      <button onclick="showAddCustomerForm()">➕ הוסף לקוח חדש</button>
+      <button onclick="loadCustomers()">🔄 רענן רשימה</button>
+      
+      <div id="addCustomerForm" style="display:none; margin-top:20px;">
+        <h3>הוסף לקוח חדש</h3>
+        <form id="customerForm">
+          <div class="grid">
+            <div class="form-group">
+              <label>שם מלא *</label>
+              <input id="customerName" required>
+            </div>
+            <div class="form-group">
+              <label>טלפון</label>
+              <input id="customerPhone" type="tel">
+            </div>
+            <div class="form-group">
+              <label>אימייל</label>
+              <input id="customerEmail" type="email">
+            </div>
+            <div class="form-group">
+              <label>תאריך לידה</label>
+              <input id="customerBirthDate" type="date">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>הערות</label>
+            <textarea id="customerNotes" rows="3"></textarea>
+          </div>
+          <button type="submit">הוסף לקוח</button>
+          <button type="button" onclick="hideAddCustomerForm()">בטל</button>
+        </form>
+      </div>
+      
+      <div id="customersStats" style="margin: 15px 0; padding: 10px; background: #e7f3ff; border-radius: 4px;"></div>
+      
+      <table id="customersTable">
+        <thead>
+          <tr>
+            <th>שם</th>
+            <th>טלפון</th>
+            <th>אימייל</th>
+            <th>סה"כ תורים</th>
+            <th>תור אחרון</th>
+            <th>לקוח מאז</th>
+            <th>פעולות</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Statistics Tab -->
+  <div id="statistics" class="tab-content">
+    <div class="container">
+      <h2>📊 דוחות וסטטיסטיקות</h2>
+      <div id="statisticsMessage"></div>
+      
+      <div style="margin-bottom: 20px;">
+        <label>תקופה:</label>
+        <select id="statsPeriod" onchange="loadStatistics()">
+          <option value="week">שבוע אחרון</option>
+          <option value="month" selected>חודש אחרון</option>
+          <option value="year">שנה אחרונה</option>
+        </select>
+        <button onclick="loadStatistics()">🔄 רענן</button>
+      </div>
+      
+      <!-- Charts Section -->
+      <div class="grid" style="margin-bottom: 30px;">
+        <div class="card">
+          <h3>📊 התפלגות תורים לפי יום</h3>
+          <canvas id="dailyChart" width="400" height="200"></canvas>
+        </div>
+        <div class="card">
+          <h3>⏰ שעות פופולריות</h3>
+          <canvas id="hourlyChart" width="400" height="200"></canvas>
+        </div>
+      </div>
+      
+      <div class="grid" style="margin-bottom: 30px;">
+        <div class="card">
+          <h3>💰 הכנסות חודשיות</h3>
+          <canvas id="revenueChart" width="400" height="200"></canvas>
+        </div>
+        <div class="card">
+          <h3>📈 מגמות שבועיות</h3>
+          <canvas id="trendsChart" width="400" height="200"></canvas>
+        </div>
+      </div>
+      
+      <div class="grid">
+        <div class="card">
+          <h3>📈 סיכום כללי</h3>
+          <div id="generalStats"></div>
+        </div>
+        <div class="card">
+          <h3>💰 הכנסות</h3>
+          <div id="revenueStats"></div>
+        </div>
+        <div class="card">
+          <h3>🏆 שירותים פופולריים</h3>
+          <div id="popularServices"></div>
+        </div>
+        <div class="card">
+          <h3>⏰ שעות עמוסות</h3>
+          <div id="busiestHours"></div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <h3>📈 מגמה חודשית</h3>
+        <div id="monthlyTrend"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calendar Integration Tab -->
+  <div id="calendar" class="tab-content">
+    <div class="container">
+      <h2>📅 סנכרון יומנים</h2>
+      <div id="calendarMessage"></div>
+      
+      <div class="card">
+        <h3>Google Calendar</h3>
+        <p>סנכרן את התורים שלך עם Google Calendar</p>
+        <button onclick="connectGoogleCalendar()">🔗 התחבר ל-Google Calendar</button>
+        <div id="googleCalendarStatus"></div>
+      </div>
+      
+      <div class="card">
+        <h3>Outlook Calendar</h3>
+        <p>סנכרן את התורים שלך עם Outlook</p>
+        <button onclick="connectOutlookCalendar()">🔗 התחבר ל-Outlook</button>
+        <div id="outlookCalendarStatus"></div>
+      </div>
+      
+      <div class="card">
+        <h3>הגדרות סנכרון</h3>
+        <label>
+          <input type="checkbox" id="autoSync"> סנכרון אוטומטי
+        </label><br>
+        <label>
+          <input type="checkbox" id="syncReminders"> כלול תזכורות
+        </label><br>
+        <button onclick="saveCalendarSettings()">💾 שמור הגדרות</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calendar View Tab -->
+  <div id="calendar-view" class="tab-content">
+    <div class="container">
+      <h2>🗓️ לוח שנה - תצוגת תורים</h2>
+      <div id="calendarViewMessage"></div>
+      
+      <div class="calendar-container">
+        <div class="calendar-header">
+          <button class="calendar-nav" onclick="changeAdminMonth(-1)">‹</button>
+          <h3 id="adminCurrentMonth">טוען...</h3>
+          <button class="calendar-nav" onclick="changeAdminMonth(1)">›</button>
+        </div>
+        
+        <div class="staff-filter">
+          <label>
+            <select id="staffFilter" onchange="filterCalendarByStaff()">
+              <option value="">כל הצוות</option>
+            </select>
+          </label>
+        </div>
+        
+        <div class="admin-calendar-grid" id="adminCalendarGrid">
+          <!-- Calendar will be generated here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Support Tab -->
+  <div id="support" class="tab-content">
+    <div class="container">
+      <h2>🎧 תמיכה טכנית</h2>
+      <div id="supportMessage"></div>
+      
+      <div class="card">
+        <h3>פתח פנייה חדשה</h3>
+        <form id="supportForm">
+          <div class="form-group">
+            <label>נושא *</label>
+            <input id="supportSubject" required>
+          </div>
+          <div class="form-group">
+            <label>רמת דחיפות</label>
+            <select id="supportPriority">
+              <option value="low">נמוכה</option>
+              <option value="medium" selected>בינונית</option>
+              <option value="high">גבוהה</option>
+              <option value="urgent">דחוף</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>תיאור הבעיה *</label>
+            <textarea id="supportDescription" rows="5" required></textarea>
+          </div>
+          <button type="submit">📤 שלח פנייה</button>
+        </form>
+      </div>
+      
+      <div class="card">
+        <h3>📞 יצירת קשר מהירה</h3>
+        <p><strong>טלפון:</strong> 03-1234567</p>
+        <p><strong>אימייל:</strong> support@booking-system.co.il</p>
+        <p><strong>שעות פעילות:</strong> א'-ה' 9:00-18:00</p>
+      </div>
+      
+      <div id="supportTickets"></div>
+    </div>
+  </div>
+
+  <!-- Links Tab -->
+  <!-- Notifications Tab -->
+  <div id="notifications" class="tab-content">
+    <div class="container">
+      <h2>🔔 התראות בחינם</h2>
+      <div id="notificationsMessage"></div>
+      
+      <div class="grid">
+        <div class="card">
+          <h3>📱 התראות דפדפן (בחינם לגמרי!)</h3>
+          <p>קבל התראות ישירות לדפדפן כשיש תור חדש</p>
+          <button onclick="setupPushNotifications()" class="btn">🔔 הפעל התראות דפדפן</button>
+          <div id="pushStatus"></div>
+        </div>
+        
+        <div class="card">
+          <h3>📧 התראות אימייל (בחינם)</h3>
+          <p>התראות למייל שלך - בחינם לגמרי</p>
+          <input type="email" id="ownerEmail" placeholder="המייל שלך">
+          <button onclick="saveOwnerEmail()" class="btn">💾 שמור מייל</button>
+        </div>
+        
+        <div class="card">
+          <h3>💰 עלויות שירותים</h3>
+          <ul style="text-align: right;">
+            <li>📱 <strong>התראות דפדפן:</strong> בחינם לגמרי ✅</li>
+            <li>📧 <strong>אימייל:</strong> בחינם לגמרי ✅</li>
+            <li>📱 <strong>WhatsApp:</strong> $15 קרדיט חינם ב-Twilio</li>
+            <li>📱 <strong>SMS:</strong> ~0.05₪ לכל הודעה</li>
+          </ul>
+        </div>
+        
+        <div class="card">
+          <h3>⚙️ הגדרות התראות</h3>
+          <label>
+            <input type="checkbox" id="enableBrowserNotifications" checked>
+            התראות דפדפן
+          </label><br>
+          <label>
+            <input type="checkbox" id="enableEmailNotifications" checked>
+            התראות אימייל
+          </label><br>
+          <label>
+            <input type="checkbox" id="enableWhatsAppNotifications">
+            WhatsApp (דורש הגדרת Twilio)
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="links" class="tab-content">
+    <div class="container">
+      <h2>🔗 קישורי הזמנה</h2>
+      <div id="linksMessage"></div>
+      <div id="linksList"></div>
+    </div>
+  </div>
+
+<script>
+const api = {
+  getShops: () => fetch('/api/shops').then(r=>r.json()),
+  createShop: () => fetch('/api/shops', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({name: document.getElementById('shopName').value})}).then(r=>r.json()),
+  addAvail: (shopId, body) => fetch('/api/shops/'+shopId+'/avail', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body)}).then(r=>r.json()),
+  getBookings: (shopId) => fetch('/api/shops/'+shopId+'/bookings').then(r=>r.json()),
+  getAvailabilities: (shopId) => fetch('/api/shops/'+shopId+'/avail').then(r=>r.json()),
+  
+  // Services
+  getServices: (shopId) => fetch('/api/shops/'+shopId+'/services').then(r=>r.json()),
+  addService: (shopId, body) => fetch('/api/shops/'+shopId+'/services', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body)}).then(r=>r.json()),
+  
+  // Customers
+  getCustomers: (shopId) => fetch('/api/shops/'+shopId+'/customers').then(r=>r.json()),
+  addCustomer: (shopId, body) => fetch('/api/shops/'+shopId+'/customers', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body)}).then(r=>r.json()),
+  updateCustomer: (customerId, body) => fetch('/api/customers/'+customerId, {method:'PUT', headers:{'content-type':'application/json'}, body: JSON.stringify(body)}).then(r=>r.json()),
+  getCustomerHistory: (customerId) => fetch('/api/customers/'+customerId+'/history').then(r=>r.json()),
+  
+  // Staff/Barbers
+  getBarbers: (shopId) => fetch('/api/shops/'+shopId+'/barbers').then(r=>r.json()),
+  
+  // Statistics
+  getStatistics: (shopId, period) => fetch('/api/shops/'+shopId+'/statistics?period='+period).then(r=>r.json()),
+  
+  // Support
+  createSupportTicket: (shopId, body) => fetch('/api/shops/'+shopId+'/support', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body)}).then(r=>r.json()),
+  getSupportTickets: (shopId) => fetch('/api/shops/'+shopId+'/support').then(r=>r.json())
+};
+
+let currentShop = null;
+
+// Tab management
+function showTab(tabName) {
+  // Hide all tabs
+  document.querySelectorAll('.tab-content').forEach(tab => {
+    tab.classList.remove('active');
+  });
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.classList.remove('active');
+  });
+  
+  // Show selected tab
+  document.getElementById(tabName).classList.add('active');
+  document.querySelector(`[onclick="showTab('${tabName}')"]`).classList.add('active');
+  
+  // Load content based on tab
+  if (tabName === 'bookings' && currentShop) {
+    loadBookings();
+  } else if (tabName === 'availability' && currentShop) {
+    loadAvailabilities();
+  } else if (tabName === 'links' && currentShop) {
+    loadLinks();
+  } else if (tabName === 'statistics' && currentShop) {
+    loadStatistics();
+  } else if (tabName === 'customers' && currentShop) {
+    loadCustomers();
+  } else if (tabName === 'services' && currentShop) {
+    loadServices();
+  } else if (tabName === 'calendar-view' && currentShop) {
+    loadAdminCalendar();
+  }
+}
+
+// Message display
+function showMessage(elementId, message, type = 'success') {
+  const element = document.getElementById(elementId);
+  element.innerHTML = `<div class="message ${type}">${message}</div>`;
+  setTimeout(() => {
+    element.innerHTML = '';
+  }, 5000);
+}
+
+// Shop creation
+document.getElementById('createShop').onclick = async () => {
+  const shopName = document.getElementById('shopName').value;
+  if (!shopName) return showMessage('setupMessage', 'אנא הכנס שם עסק', 'error');
+  
+  const res = await api.createShop();
+  if (res.error) return showMessage('setupMessage', res.error, 'error');
+  
+  currentShop = res;
+  document.getElementById('shopInfo').innerHTML = `
+    <div style="margin-top:15px; padding:10px; background:#e7f3ff; border-radius:4px;">
+      <strong>✅ עסק נוצר בהצלחה!</strong><br>
+      מזהה: ${res.id}<br>
+      שם: ${shopName}<br>
+      קישור לקוחות: <a href="/modern-book.html?shopId=${res.id}" target="_blank">לחץ כאן</a>
+    </div>
+  `;
+  showMessage('setupMessage', 'עסק נוצר בהצלחה! כעת תוכל להגדיר זמינות', 'success');
+};
+
+// Availability management
+document.getElementById('addAvail').onclick = async () => {
+  if (!currentShop) return showMessage('availabilityMessage', 'יש ליצור חנות קודם', 'error');
+  
+  const body = {
+    day_of_week: parseInt(document.getElementById('dow').value,10),
+    start_time: document.getElementById('startTime').value,
+    end_time: document.getElementById('endTime').value,
+    slot_minutes: parseInt(document.getElementById('slot').value,10)
+  };
+  
+  const res = await api.addAvail(currentShop.id, body);
+  if (res.error) {
+    showMessage('availabilityMessage', res.error, 'error');
+  } else {
+    showMessage('availabilityMessage', 'זמינות נוספה בהצלחה!', 'success');
+    loadAvailabilities();
+  }
+};
+
+// Load availabilities
+async function loadAvailabilities() {
+  if (!currentShop) return;
+  
+  const availabilities = await api.getAvailabilities(currentShop.id);
+  const container = document.getElementById('availabilityList');
+  
+  if (availabilities.length === 0) {
+    container.innerHTML = '<p class="small">אין זמינות מוגדרת</p>';
+    return;
+  }
+  
+  const days = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+  container.innerHTML = `
+    <h3>זמינות קיימת:</h3>
+    <table>
+      <thead>
+        <tr><th>יום</th><th>שעות</th><th>משך פגישה</th></tr>
+      </thead>
+      <tbody>
+        ${availabilities.map(a => `
+          <tr>
+            <td>${days[a.day_of_week]}</td>
+            <td>${a.start_time} - ${a.end_time}</td>
+            <td>${a.slot_minutes} דקות</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+// Load bookings
+async function loadBookings() {
+  if (!currentShop) {
+    showMessage('bookingsMessage', 'יש ליצור עסק קודם', 'error');
+    return;
+  }
+  
+  try {
+    const bookings = await api.getBookings(currentShop.id);
+    const tbody = document.querySelector('#bookingsTable tbody');
+    
+    // Update stats
+    const stats = {
+      total: bookings.length,
+      confirmed: bookings.filter(b => b.status === 'confirmed').length,
+      reminded: bookings.filter(b => b.status === 'reminded').length,
+      cancelled: bookings.filter(b => b.status === 'cancelled').length
+    };
+    
+    document.getElementById('bookingsStats').innerHTML = `
+      📊 <strong>סטטיסטיקות:</strong> 
+      סה"כ: ${stats.total} | 
+      מאושר: ${stats.confirmed} | 
+      נשלחה תזכורת: ${stats.reminded} | 
+      בוטל: ${stats.cancelled}
+    `;
+    
+    if (bookings.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">אין תורים</td></tr>';
+      return;
+    }
+    
+    tbody.innerHTML = bookings.map(booking => {
+      const startDate = new Date(booking.start_iso);
+      const createdDate = new Date(booking.created_at);
+      
+      return `
+        <tr>
+          <td>${booking.id}</td>
+          <td>${startDate.toLocaleString('he-IL')}</td>
+          <td>${booking.customer_name}</td>
+          <td>${booking.customer_phone || '-'}</td>
+          <td>${booking.customer_email || '-'}</td>
+          <td class="status-${booking.status}">
+            ${booking.status === 'confirmed' ? '✅ מאושר' : 
+              booking.status === 'reminded' ? '⏰ נשלחה תזכורת' : 
+              booking.status === 'cancelled' ? '❌ בוטל' : booking.status}
+          </td>
+          <td>${createdDate.toLocaleString('he-IL')}</td>
+          <td>
+            ${booking.status === 'confirmed' || booking.status === 'reminded' ? 
+              `<button class="btn-danger" onclick="cancelBooking(${booking.id})">בטל</button>` : 
+              '-'}
+          </td>
+        </tr>
+      `;
+    }).join('');
+    
+  } catch (error) {
+    showMessage('bookingsMessage', 'שגיאה בטעינת תורים', 'error');
+  }
+}
+
+// Cancel booking
+async function cancelBooking(bookingId) {
+  if (!confirm('האם אתה בטוח שברצונך לבטל תור זה?')) return;
+  
+  try {
+    const response = await fetch(`/api/bookings/${bookingId}`, {method: 'DELETE'});
+    const result = await response.json();
+    
+    if (response.ok) {
+      showMessage('bookingsMessage', 'תור בוטל בהצלחה!', 'success');
+      loadBookings(); // Refresh the list
+    } else {
+      showMessage('bookingsMessage', result.error, 'error');
+    }
+  } catch (error) {
+    showMessage('bookingsMessage', 'שגיאה בביטול תור', 'error');
+  }
+}
+
+// Export bookings
+function exportBookings() {
+  if (!currentShop) return;
+  
+  window.open(`/api/shops/${currentShop.id}/bookings`, '_blank');
+}
+
+// Load links
+function loadLinks() {
+  if (!currentShop) return;
+  
+  document.getElementById('linksList').innerHTML = `
+    <div style="padding:15px; background:#e7f3ff; border-radius:4px;">
+      <h3>קישור לקוחות:</h3>
+      <p><strong>🔗 קישור הזמנות:</strong></p>
+      <div style="margin:10px 0; padding:10px; background:white; border:1px solid #ddd; border-radius:4px;">
+        <code>${window.location.origin}/modern-book.html?shopId=${currentShop.id}</code>
+        <button onclick="copyToClipboard('${window.location.origin}/modern-book.html?shopId=${currentShop.id}')" style="margin-right:10px;">📋 העתק</button>
+      </div>
+      <p class="small">שתף קישור זה עם לקוחותיך כדי שיוכלו לקבוע תורים</p>
+    </div>
+  `;
+}
+
+// Copy to clipboard
+function copyToClipboard(text) {
+  navigator.clipboard.writeText(text).then(() => {
+    showMessage('linksMessage', 'קישור הועתק בהצלחה!', 'success');
+  });
+}
+
+// Load existing shops
+async function loadExistingShops() {
+  try {
+    const shops = await api.getShops();
+    const container = document.getElementById('existingShops');
+    
+    if (shops.length === 0) {
+      container.innerHTML = '<p class="small">אין עסקים קיימים</p>';
+      return;
+    }
+    
+    container.innerHTML = `
+      <h3>עסקים קיימים</h3>
+      <div style="margin-bottom: 20px;">
+        ${shops.map(shop => {
+          const createdDate = new Date(shop.created_at);
+          return `
+            <div style="padding: 15px; margin: 10px 0; background: #e7f3ff; border-radius: 4px; border: 1px solid #ddd;">
+              <strong>🏪 ${shop.name}</strong><br>
+              <small>נוצר ב: ${createdDate.toLocaleString('he-IL')}</small><br>
+              <button onclick="selectShop(${shop.id}, '${shop.name}')" style="margin-top: 8px;">בחר עסק זה</button>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+    
+    // If there's only one shop, automatically select it
+    if (shops.length === 1) {
+      selectShop(shops[0].id, shops[0].name);
+    }
+    
+  } catch (error) {
+    showMessage('setupMessage', 'שגיאה בטעינת עסקים קיימים', 'error');
+  }
+}
+
+// Select existing shop
+function selectShop(shopId, shopName) {
+  currentShop = { id: shopId, name: shopName };
+  
+  document.getElementById('shopInfo').innerHTML = `
+    <div style="margin-top:15px; padding:10px; background:#d4edda; border-radius:4px; border: 1px solid #c3e6cb;">
+      <strong>✅ עסק נבחר: ${shopName}</strong><br>
+      מזהה: ${shopId}<br>
+      קישור לקוחות: <a href="/modern-book.html?shopId=${shopId}" target="_blank">לחץ כאן</a>
+    </div>
+  `;
+  
+  showMessage('setupMessage', `עסק "${shopName}" נבחר בהצלחה!`, 'success');
+  
+  // Load related data
+  loadAvailabilities();
+  loadLinks();
+}
+
+// Initialize page
+async function initializePage() {
+  await loadExistingShops();
+}
+
+// --- Services Management ---
+document.getElementById('serviceForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!currentShop) return showMessage('servicesMessage', 'יש ליצור עסק קודם', 'error');
+  
+  const serviceData = {
+    name: document.getElementById('serviceName').value,
+    description: document.getElementById('serviceDescription').value,
+    duration_minutes: parseInt(document.getElementById('serviceDuration').value),
+    price: parseFloat(document.getElementById('servicePrice').value) || 0,
+    color: document.getElementById('serviceColor').value
+  };
+  
+  const result = await api.addService(currentShop.id, serviceData);
+  if (result.error) {
+    showMessage('servicesMessage', result.error, 'error');
+  } else {
+    showMessage('servicesMessage', 'שירות נוסף בהצלחה!', 'success');
+    document.getElementById('serviceForm').reset();
+    loadServices();
+  }
+});
+
+async function loadServices() {
+  if (!currentShop) return;
+  
+  const services = await api.getServices(currentShop.id);
+  const container = document.getElementById('servicesList');
+  
+  if (services.length === 0) {
+    container.innerHTML = '<p>אין שירותים מוגדרים</p>';
+    return;
+  }
+  
+  container.innerHTML = `
+    <h3>שירותים קיימים</h3>
+    <div class="grid">
+      ${services.map(service => `
+        <div class="card" style="border-right: 4px solid ${service.color}">
+          <h4>${service.name}</h4>
+          <p>${service.description}</p>
+          <p><strong>משך:</strong> ${service.duration_minutes} דקות</p>
+          <p><strong>מחיר:</strong> ₪${service.price}</p>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// --- Customer Management ---
+function showAddCustomerForm() {
+  document.getElementById('addCustomerForm').style.display = 'block';
+}
+
+function hideAddCustomerForm() {
+  document.getElementById('addCustomerForm').style.display = 'none';
+  document.getElementById('customerForm').reset();
+}
+
+document.getElementById('customerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!currentShop) return showMessage('customersMessage', 'יש ליצור עסק קודם', 'error');
+  
+  const customerData = {
+    name: document.getElementById('customerName').value,
+    phone: document.getElementById('customerPhone').value,
+    email: document.getElementById('customerEmail').value,
+    birth_date: document.getElementById('customerBirthDate').value,
+    notes: document.getElementById('customerNotes').value
+  };
+  
+  const result = await api.addCustomer(currentShop.id, customerData);
+  if (result.error) {
+    showMessage('customersMessage', result.error, 'error');
+  } else {
+    showMessage('customersMessage', 'לקוח נוסף בהצלחה!', 'success');
+    hideAddCustomerForm();
+    loadCustomers();
+  }
+});
+
+async function loadCustomers() {
+  if (!currentShop) return;
+  
+  const customers = await api.getCustomers(currentShop.id);
+  const tbody = document.querySelector('#customersTable tbody');
+  
+  // Update stats
+  document.getElementById('customersStats').innerHTML = `
+    📊 <strong>סה"כ לקוחות:</strong> ${customers.length}
+  `;
+  
+  if (customers.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">אין לקוחות</td></tr>';
+    return;
+  }
+  
+  tbody.innerHTML = customers.map(customer => {
+    const customerSince = new Date(customer.customer_since);
+    const lastAppointment = customer.last_appointment ? new Date(customer.last_appointment).toLocaleDateString('he-IL') : 'אין';
+    
+    return `
+      <tr>
+        <td>${customer.name}</td>
+        <td>${customer.phone || '-'}</td>
+        <td>${customer.email || '-'}</td>
+        <td>${customer.total_appointments}</td>
+        <td>${lastAppointment}</td>
+        <td>${customerSince.toLocaleDateString('he-IL')}</td>
+        <td>
+          <button onclick="viewCustomerHistory(${customer.id})">📋 היסטוריה</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+async function viewCustomerHistory(customerId) {
+  try {
+    const history = await api.getCustomerHistory(customerId);
+    
+    if (history.length === 0) {
+      alert('אין היסטוריית תורים עבור לקוח זה');
+      return;
+    }
+    
+    let historyText = `📋 היסטוריית תורים (${history.length} תורים):\n\n`;
+    
+    history.forEach((booking, index) => {
+      const date = new Date(booking.start_iso);
+      const formattedDate = date.toLocaleDateString('he-IL');
+      const formattedTime = date.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+      const status = booking.status === 'confirmed' ? '✅ מאושר' : 
+                   booking.status === 'cancelled' ? '❌ בוטל' : booking.status;
+      
+      historyText += `${index + 1}. תור #${booking.id}\n`;
+      historyText += `   📅 תאריך: ${formattedDate} ${formattedTime}\n`;
+      historyText += `   📊 סטטוס: ${status}\n`;
+      historyText += `   📝 נוצר: ${new Date(booking.created_at).toLocaleDateString('he-IL')}\n\n`;
+    });
+    
+    alert(historyText);
+  } catch (error) {
+    console.error('Error loading customer history:', error);
+    alert('שגיאה בטעינת היסטוריית הלקוח');
+  }
+}
+
+// --- Statistics ---
+async function loadStatistics() {
+  if (!currentShop) return;
+  
+  const period = document.getElementById('statsPeriod').value;
+  const stats = await api.getStatistics(currentShop.id, period);
+  
+  // General stats
+  document.getElementById('generalStats').innerHTML = `
+    <p><strong>סה"כ תורים:</strong> ${stats.totalBookings || 0}</p>
+    <p><strong>לקוחות ייחודיים:</strong> ${stats.uniqueCustomers || 0}</p>
+  `;
+  
+  // Revenue
+  document.getElementById('revenueStats').innerHTML = `
+    <p><strong>סה"כ הכנסות:</strong> ₪${(stats.totalRevenue || 0).toFixed(2)}</p>
+  `;
+  
+  // Popular services
+  const popularHtml = (stats.popularServices || []).map(service => 
+    `<p>${service.service_type}: ${service.count} תורים</p>`
+  ).join('');
+  document.getElementById('popularServices').innerHTML = popularHtml || '<p>אין נתונים</p>';
+  
+  // Busiest hours
+  const hoursHtml = (stats.busiestHours || []).map(hour => 
+    `<p>${hour.hour}:00 - ${hour.count} תורים</p>`
+  ).join('');
+  document.getElementById('busiestHours').innerHTML = hoursHtml || '<p>אין נתונים</p>';
+  
+  // Monthly trend
+  const trendHtml = (stats.monthlyTrend || []).map(month => 
+    `<p>${month.month}: ${month.count} תורים</p>`
+  ).join('');
+  document.getElementById('monthlyTrend').innerHTML = trendHtml || '<p>אין נתונים</p>';
+  
+  // Create Charts
+  createDailyChart(stats.dailyBookings || []);
+  createHourlyChart(stats.busiestHours || []);
+  createRevenueChart(stats.monthlyRevenue || []);
+  createTrendsChart(stats.weeklyTrend || []);
+}
+
+// --- Chart Creation Functions ---
+let dailyChartInstance, hourlyChartInstance, revenueChartInstance, trendsChartInstance;
+
+function createDailyChart(data) {
+  const ctx = document.getElementById('dailyChart').getContext('2d');
+  
+  // Destroy existing chart
+  if (dailyChartInstance) {
+    dailyChartInstance.destroy();
+  }
+  
+  const labels = data.map(d => d.day || 'יום');
+  const values = data.map(d => d.count || 0);
+  
+  dailyChartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels.length ? labels : ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'],
+      datasets: [{
+        label: 'תורים ליום',
+        data: values.length ? values : [2, 5, 3, 8, 4, 1, 0],
+        backgroundColor: 'rgba(54, 162, 235, 0.6)',
+        borderColor: 'rgba(54, 162, 235, 1)',
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          labels: {
+            font: { family: 'Arial' }
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: {
+            font: { family: 'Arial' }
+          }
+        },
+        x: {
+          ticks: {
+            font: { family: 'Arial' }
+          }
+        }
+      }
+    }
+  });
+}
+
+function createHourlyChart(data) {
+  const ctx = document.getElementById('hourlyChart').getContext('2d');
+  
+  if (hourlyChartInstance) {
+    hourlyChartInstance.destroy();
+  }
+  
+  const labels = data.map(d => `${d.hour}:00`);
+  const values = data.map(d => d.count);
+  
+  hourlyChartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels.length ? labels : ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00'],
+      datasets: [{
+        label: 'תורים לשעה',
+        data: values.length ? values : [3, 7, 5, 2, 8, 6, 4, 1],
+        backgroundColor: 'rgba(255, 99, 132, 0.2)',
+        borderColor: 'rgba(255, 99, 132, 1)',
+        borderWidth: 2,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          labels: {
+            font: { family: 'Arial' }
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: {
+            font: { family: 'Arial' }
+          }
+        },
+        x: {
+          ticks: {
+            font: { family: 'Arial' }
+          }
+        }
+      }
+    }
+  });
+}
+
+function createRevenueChart(data) {
+  const ctx = document.getElementById('revenueChart').getContext('2d');
+  
+  if (revenueChartInstance) {
+    revenueChartInstance.destroy();
+  }
+  
+  const labels = data.map(d => d.month);
+  const values = data.map(d => d.revenue);
+  
+  revenueChartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels.length ? labels : ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני'],
+      datasets: [{
+        label: 'הכנסות (₪)',
+        data: values.length ? values : [1200, 1900, 3000, 2500, 2200, 3200],
+        backgroundColor: 'rgba(75, 192, 192, 0.6)',
+        borderColor: 'rgba(75, 192, 192, 1)',
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          labels: {
+            font: { family: 'Arial' }
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: {
+            font: { family: 'Arial' },
+            callback: function(value) {
+              return '₪' + value;
+            }
+          }
+        },
+        x: {
+          ticks: {
+            font: { family: 'Arial' }
+          }
+        }
+      }
+    }
+  });
+}
+
+function createTrendsChart(data) {
+  const ctx = document.getElementById('trendsChart').getContext('2d');
+  
+  if (trendsChartInstance) {
+    trendsChartInstance.destroy();
+  }
+  
+  const labels = data.map(d => `שבוע ${d.week}`);
+  const values = data.map(d => d.count);
+  
+  trendsChartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels.length ? labels : ['שבוע 1', 'שבוע 2', 'שבוע 3', 'שבוע 4'],
+      datasets: [{
+        label: 'מגמת תורים',
+        data: values.length ? values : [15, 22, 18, 28],
+        backgroundColor: 'rgba(153, 102, 255, 0.2)',
+        borderColor: 'rgba(153, 102, 255, 1)',
+        borderWidth: 2,
+        fill: true,
+        tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          labels: {
+            font: { family: 'Arial' }
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: {
+            font: { family: 'Arial' }
+          }
+        },
+        x: {
+          ticks: {
+            font: { family: 'Arial' }
+          }
+        }
+      }
+    }
+  });
+}
+
+// --- Calendar Integration ---
+function connectGoogleCalendar() {
+  showMessage('calendarMessage', 'תכונה זו תהיה זמינה בקרוב - Google Calendar', 'success');
+  document.getElementById('googleCalendarStatus').innerHTML = '<p style="color: orange;">🔄 בפיתוח</p>';
+}
+
+function connectOutlookCalendar() {
+  showMessage('calendarMessage', 'תכונה זו תהיה זמינה בקרוב - Outlook Calendar', 'success');
+  document.getElementById('outlookCalendarStatus').innerHTML = '<p style="color: orange;">🔄 בפיתוח</p>';
+}
+
+function saveCalendarSettings() {
+  showMessage('calendarMessage', 'הגדרות נשמרו בהצלחה!', 'success');
+}
+
+// --- Support System ---
+document.getElementById('supportForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!currentShop) return showMessage('supportMessage', 'יש ליצור עסק קודם', 'error');
+  
+  const supportData = {
+    subject: document.getElementById('supportSubject').value,
+    description: document.getElementById('supportDescription').value,
+    priority: document.getElementById('supportPriority').value
+  };
+  
+  const result = await api.createSupportTicket(currentShop.id, supportData);
+  if (result.error) {
+    showMessage('supportMessage', result.error, 'error');
+  } else {
+    showMessage('supportMessage', 'פנייה נשלחה בהצלחה! נחזור אליך בהקדם', 'success');
+    document.getElementById('supportForm').reset();
+    loadSupportTickets();
+  }
+});
+
+async function loadSupportTickets() {
+  if (!currentShop) return;
+  
+  const tickets = await api.getSupportTickets(currentShop.id);
+  const container = document.getElementById('supportTickets');
+  
+  if (tickets.length === 0) {
+    container.innerHTML = '<div class="card"><h3>📋 פניות קודמות</h3><p>אין פניות</p></div>';
+    return;
+  }
+  
+  container.innerHTML = `
+    <div class="card">
+      <h3>📋 פניות קודמות</h3>
+      ${tickets.map(ticket => {
+        const created = new Date(ticket.created_at);
+        const statusColor = ticket.status === 'open' ? 'orange' : ticket.status === 'resolved' ? 'green' : 'red';
+        return `
+          <div style="border: 1px solid #ddd; padding: 10px; margin: 10px 0; border-radius: 4px;">
+            <h4>${ticket.subject}</h4>
+            <p><strong>סטטוס:</strong> <span style="color: ${statusColor}">${ticket.status}</span></p>
+            <p><strong>דחיפות:</strong> ${ticket.priority}</p>
+            <p><strong>נוצר:</strong> ${created.toLocaleString('he-IL')}</p>
+            <p>${ticket.description}</p>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+// Update tab management to load new content
+const originalShowTab = showTab;
+showTab = function(tabName) {
+  originalShowTab(tabName);
+  
+  // Load content for new tabs
+  if (currentShop) {
+    switch(tabName) {
+      case 'services':
+        loadServices();
+        break;
+      case 'customers':
+        loadCustomers();
+        break;
+      case 'statistics':
+        loadStatistics();
+        break;
+      case 'support':
+        loadSupportTickets();
+        break;
+    }
+  }
+};
+
+// Push Notifications Setup
+async function setupPushNotifications() {
+  if ('Notification' in window) {
+    if (Notification.permission === 'default') {
+      const permission = await Notification.requestPermission();
+      if (permission === 'granted') {
+        showMessage('✅ התראות דפדפן הופעלו!', 'success');
+        localStorage.setItem('pushNotificationsEnabled', 'true');
+        document.getElementById('pushStatus').innerHTML = '<p style="color: green;">✅ התראות דפדפן פעילות</p>';
+      } else {
+        document.getElementById('pushStatus').innerHTML = '<p style="color: red;">❌ התראות דפדפן נדחו</p>';
+      }
+    } else if (Notification.permission === 'granted') {
+      document.getElementById('pushStatus').innerHTML = '<p style="color: green;">✅ התראות דפדפן פעילות</p>';
+    }
+  } else {
+    document.getElementById('pushStatus').innerHTML = '<p style="color: red;">❌ הדפדפן לא תומך בהתראות</p>';
+  }
+}
+
+// Save owner email for notifications
+function saveOwnerEmail() {
+  const email = document.getElementById('ownerEmail').value;
+  if (email) {
+    localStorage.setItem('ownerEmail', email);
+    showMessage('✅ מייל נשמר בהצלחה!', 'success');
+  }
+}
+
+function showPushNotification(title, message) {
+  if ('Notification' in window && Notification.permission === 'granted') {
+    new Notification(title, {
+      body: message,
+      icon: '📅',
+      badge: '🔔'
+    });
+  }
+}
+
+// Check for new bookings every 30 seconds
+function startNotificationPolling() {
+  if (localStorage.getItem('pushNotificationsEnabled') === 'true' && selectedShopId) {
+    setInterval(async () => {
+      try {
+        const lastCheck = localStorage.getItem('lastNotificationCheck') || '0';
+        const response = await fetch(`/api/shops/${selectedShopId}/bookings?since=${lastCheck}`);
+        const bookings = await response.json();
+        
+        const newBookings = bookings.filter(booking => 
+          new Date(booking.created_at).getTime() > parseInt(lastCheck)
+        );
+        
+        if (newBookings.length > 0) {
+          newBookings.forEach(booking => {
+            showPushNotification(
+              '🔔 תור חדש נקבע!',
+              `${booking.customer_name} - ${new Date(booking.start_iso).toLocaleString('he-IL')}`
+            );
+          });
+          localStorage.setItem('lastNotificationCheck', Date.now().toString());
+        }
+      } catch (error) {
+        console.log('Notification polling error:', error);
+      }
+    }, 30000); // Check every 30 seconds
+  }
+}
+
+// Enhanced initialization
+function initializePage() {
+  loadExistingShops();
+  setupPushNotifications();
+  setTimeout(startNotificationPolling, 2000); // Start after 2 seconds
+}
+
+// Admin Calendar Variables
+let currentAdminDate = new Date();
+let allAdminBookings = [];
+let filteredStaffId = null;
+
+// Load Admin Calendar
+async function loadAdminCalendar() {
+  try {
+    // Load all bookings
+    allAdminBookings = await api.getBookings(currentShop.id);
+    
+    // Load staff for filter
+    const staff = await api.getBarbers(currentShop.id);
+    const staffFilter = document.getElementById('staffFilter');
+    staffFilter.innerHTML = '<option value="">כל הצוות</option>';
+    staff.forEach(s => {
+      staffFilter.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+    });
+    
+    generateAdminCalendar();
+  } catch (error) {
+    console.error('Error loading calendar:', error);
+    showMessage('calendarViewMessage', 'שגיאה בטעינת לוח השנה', 'error');
+  }
+}
+
+// Change Admin Month
+function changeAdminMonth(direction) {
+  currentAdminDate.setMonth(currentAdminDate.getMonth() + direction);
+  generateAdminCalendar();
+}
+
+// Filter Calendar by Staff
+function filterCalendarByStaff() {
+  filteredStaffId = document.getElementById('staffFilter').value || null;
+  generateAdminCalendar();
+}
+
+// Generate Admin Calendar
+function generateAdminCalendar() {
+  const year = currentAdminDate.getFullYear();
+  const month = currentAdminDate.getMonth();
+  
+  // Update month header
+  const monthNames = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני',
+                    'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+  document.getElementById('adminCurrentMonth').textContent = `${monthNames[month]} ${year}`;
+  
+  // Get first day of month and number of days
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month + 1, 0);
+  const daysInMonth = lastDay.getDate();
+  const startingDayOfWeek = firstDay.getDay();
+  
+  // Generate calendar grid
+  let calendarHTML = '';
+  
+  // Day headers
+  const dayHeaders = ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'];
+  dayHeaders.forEach(day => {
+    calendarHTML += `<div class="admin-calendar-day-header">${day}</div>`;
+  });
+  
+  // Previous month days
+  const prevMonth = new Date(year, month - 1, 0);
+  const prevMonthDays = prevMonth.getDate();
+  for (let i = startingDayOfWeek - 1; i >= 0; i--) {
+    const day = prevMonthDays - i;
+    calendarHTML += `<div class="admin-calendar-day other-month">
+      <div class="admin-day-number">${day}</div>
+    </div>`;
+  }
+  
+  // Current month days
+  const today = new Date();
+  for (let day = 1; day <= daysInMonth; day++) {
+    // Create correct date string for comparison
+    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const currentDate = new Date(year, month, day);
+    
+    // Find appointments for this day (exclude cancelled bookings)
+    const dayAppointments = allAdminBookings.filter(apt => {
+      const appointmentDate = new Date(apt.start_iso);
+      const localDateStr = appointmentDate.toLocaleDateString('en-CA');
+      const matchesDate = localDateStr === dateStr;
+      const matchesStaff = !filteredStaffId || apt.barber_id == filteredStaffId;
+      const isNotCancelled = apt.status !== 'cancelled';
+      return matchesDate && matchesStaff && isNotCancelled;
+    });
+    
+    let dayClass = 'admin-calendar-day';
+    if (currentDate.toDateString() === today.toDateString()) {
+      dayClass += ' today';
+    }
+    if (dayAppointments.length > 0) {
+      dayClass += ' has-appointments';
+    }
+    
+    let appointmentsHTML = '';
+    if (dayAppointments.length > 0) {
+      appointmentsHTML = `<div class="admin-day-appointments">
+        ${dayAppointments.slice(0, 3).map(apt => {
+          const appointmentDate = new Date(apt.start_iso);
+          const time = appointmentDate.toLocaleTimeString('he-IL', {
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+          return `<div class="admin-appointment-item">${time} ${apt.customer_name}</div>`;
+        }).join('')}
+        ${dayAppointments.length > 3 ? `<div class="admin-appointment-item">+${dayAppointments.length - 3} נוספים</div>` : ''}
+      </div>`;
+    }
+    
+    calendarHTML += `<div class="${dayClass}" onclick="showAdminDayDetails('${dateStr}')">
+      <div class="admin-day-number">${day}</div>
+      ${appointmentsHTML}
+    </div>`;
+  }
+  
+  // Next month days
+  const totalCells = Math.ceil((startingDayOfWeek + daysInMonth) / 7) * 7;
+  const remainingCells = totalCells - startingDayOfWeek - daysInMonth;
+  for (let day = 1; day <= remainingCells; day++) {
+    calendarHTML += `<div class="admin-calendar-day other-month">
+      <div class="admin-day-number">${day}</div>
+    </div>`;
+  }
+  
+  document.getElementById('adminCalendarGrid').innerHTML = calendarHTML;
+}
+
+// Show Admin Day Details
+function showAdminDayDetails(dateStr) {
+  const dayAppointments = allAdminBookings.filter(apt => {
+    const appointmentDate = new Date(apt.start_iso);
+    const localDateStr = appointmentDate.toLocaleDateString('en-CA');
+    const matchesDate = localDateStr === dateStr;
+    const matchesStaff = !filteredStaffId || apt.barber_id == filteredStaffId;
+    const isNotCancelled = apt.status !== 'cancelled';
+    return matchesDate && matchesStaff && isNotCancelled;
+  });
+  
+  if (dayAppointments.length === 0) {
+    alert(`אין תורים ביום ${dateStr}`);
+    return;
+  }
+  
+  const date = new Date(dateStr);
+  const dateDisplay = date.toLocaleDateString('he-IL');
+  
+  let message = `תורים ליום ${dateDisplay}:\n\n`;
+  dayAppointments.forEach(apt => {
+    const appointmentDate = new Date(apt.start_iso);
+    const time = appointmentDate.toLocaleTimeString('he-IL', {
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+    message += `⏰ ${time} - ${apt.customer_name}\n👨‍💼 ${apt.barber_name || 'לא צוין'}\n📞 ${apt.customer_phone}\n📧 ${apt.customer_email || 'לא צוין'}\n\n`;
+  });
+  
+  alert(message);
+}
+
+// Run initialization when page loads
+document.addEventListener('DOMContentLoaded', initializePage);
+</script>
+</body>
+</html>

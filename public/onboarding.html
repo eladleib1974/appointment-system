@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הגדרת העסק - מערכת תורים חכמה</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #1e293b;
+        }
+
+        .onboarding-container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 2rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: rgba(255,255,255,0.2);
+            border-radius: 50px;
+            height: 8px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: white;
+            border-radius: 50px;
+            transition: width 0.5s ease;
+        }
+
+        .steps-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .step-dot {
+            width: 12px;
+            height: 12px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .step-dot.active {
+            background: white;
+            transform: scale(1.3);
+        }
+
+        .step-dot.completed {
+            background: #10b981;
+        }
+
+        /* Content Card */
+        .content-card {
+            background: white;
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .step-content {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+        }
+
+        .step-content.active {
+            display: flex;
+        }
+
+        .step-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .step-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .step-header h2 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+            color: #1e293b;
+        }
+
+        .step-header p {
+            color: #64748b;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* Day Selector */
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .day-checkbox {
+            display: none;
+        }
+
+        .day-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 0.5rem;
+            background: #f1f5f9;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .day-checkbox:checked + .day-label {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-color: #667eea;
+            color: white;
+        }
+
+        /* Staff Cards */
+        .staff-list {
+            margin-top: 1rem;
+        }
+
+        .staff-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 12px;
+            margin-bottom: 0.75rem;
+        }
+
+        .staff-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .staff-avatar {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .staff-details h4 {
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .staff-details p {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .remove-staff {
+            background: #fee2e2;
+            color: #991b1b;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .add-staff-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+            padding: 1rem;
+            background: #f1f5f9;
+            border: 2px dashed #d1d5db;
+            border-radius: 12px;
+            cursor: pointer;
+            color: #64748b;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .add-staff-btn:hover {
+            background: #e2e8f0;
+            border-color: #9ca3af;
+        }
+
+        /* Booking Link Preview */
+        .link-preview {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            margin: 1.5rem 0;
+        }
+
+        .link-url {
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: #667eea;
+            word-break: break-all;
+            margin-bottom: 1rem;
+        }
+
+        .copy-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Share Options */
+        .share-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .share-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .share-btn:hover {
+            background: #e2e8f0;
+            border-color: #667eea;
+        }
+
+        .share-icon {
+            font-size: 2rem;
+        }
+
+        /* Navigation Buttons */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: auto;
+            padding-top: 2rem;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-back {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .btn-back:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        /* Success Animation */
+        .success-animation {
+            text-align: center;
+        }
+
+        .checkmark {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            font-size: 3rem;
+            color: white;
+            animation: bounceIn 0.5s ease;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        /* Staff Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 450px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal h3 {
+            margin-bottom: 1.5rem;
+            font-size: 1.25rem;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .modal-buttons .btn {
+            flex: 1;
+        }
+
+        @media (max-width: 600px) {
+            .content-card {
+                padding: 1.5rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .days-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .share-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="onboarding-container">
+        <!-- Progress -->
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar" style="width: 25%"></div>
+        </div>
+
+        <div class="steps-indicator">
+            <div class="step-dot active" data-step="1"></div>
+            <div class="step-dot" data-step="2"></div>
+            <div class="step-dot" data-step="3"></div>
+            <div class="step-dot" data-step="4"></div>
+        </div>
+
+        <div class="content-card">
+            <!-- Step 1: Business Info -->
+            <div class="step-content active" data-step="1">
+                <div class="step-header">
+                    <img src="/logo.svg" alt="לוגו" style="width: 80px; height: 80px; margin-bottom: 1rem;">
+                    <h2>פרטי העסק</h2>
+                    <p>ספר לנו קצת על העסק שלך</p>
+                </div>
+
+                <div class="form-group">
+                    <label>שם העסק</label>
+                    <input type="text" id="businessName" placeholder="לדוגמה: מספרת יוסי">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>טלפון העסק</label>
+                        <input type="tel" id="businessPhone" placeholder="03-123-4567">
+                    </div>
+                    <div class="form-group">
+                        <label>אימייל</label>
+                        <input type="email" id="businessEmail" placeholder="info@mybusiness.co.il">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>כתובת</label>
+                    <input type="text" id="businessAddress" placeholder="רחוב הראשי 1, תל אביב">
+                </div>
+
+                <div class="form-group">
+                    <label>סוג העסק</label>
+                    <select id="businessType">
+                        <option value="barber">מספרה</option>
+                        <option value="beauty">קוסמטיקה ויופי</option>
+                        <option value="spa">ספא ומסאז'</option>
+                        <option value="fitness">כושר ופילאטיס</option>
+                        <option value="medical">רפואה ובריאות</option>
+                        <option value="consulting">ייעוץ ושירותים</option>
+                        <option value="other">אחר</option>
+                    </select>
+                </div>
+
+                <div class="nav-buttons">
+                    <div></div>
+                    <button class="btn btn-next" onclick="nextStep()">המשך →</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Working Hours -->
+            <div class="step-content" data-step="2">
+                <div class="step-header">
+                    <div class="step-icon">⏰</div>
+                    <h2>שעות פעילות</h2>
+                    <p>הגדר את ימי ושעות העבודה</p>
+                </div>
+
+                <div class="form-group">
+                    <label>ימי עבודה</label>
+                    <div class="days-grid">
+                        <input type="checkbox" id="day0" class="day-checkbox" checked>
+                        <label for="day0" class="day-label">א'</label>
+
+                        <input type="checkbox" id="day1" class="day-checkbox" checked>
+                        <label for="day1" class="day-label">ב'</label>
+
+                        <input type="checkbox" id="day2" class="day-checkbox" checked>
+                        <label for="day2" class="day-label">ג'</label>
+
+                        <input type="checkbox" id="day3" class="day-checkbox" checked>
+                        <label for="day3" class="day-label">ד'</label>
+
+                        <input type="checkbox" id="day4" class="day-checkbox" checked>
+                        <label for="day4" class="day-label">ה'</label>
+
+                        <input type="checkbox" id="day5" class="day-checkbox">
+                        <label for="day5" class="day-label">ו'</label>
+
+                        <input type="checkbox" id="day6" class="day-checkbox">
+                        <label for="day6" class="day-label">ש'</label>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>שעת פתיחה</label>
+                        <input type="time" id="openTime" value="09:00">
+                    </div>
+                    <div class="form-group">
+                        <label>שעת סגירה</label>
+                        <input type="time" id="closeTime" value="18:00">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>משך תור רגיל (בדקות)</label>
+                    <select id="slotDuration">
+                        <option value="15">15 דקות</option>
+                        <option value="30" selected>30 דקות</option>
+                        <option value="45">45 דקות</option>
+                        <option value="60">שעה</option>
+                        <option value="90">שעה וחצי</option>
+                    </select>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="btn btn-back" onclick="prevStep()">← חזור</button>
+                    <button class="btn btn-next" onclick="saveAvailability()">המשך →</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Staff -->
+            <div class="step-content" data-step="3">
+                <div class="step-header">
+                    <div class="step-icon">👥</div>
+                    <h2>צוות העובדים</h2>
+                    <p>הוסף את העובדים שלך</p>
+                </div>
+
+                <div class="staff-list" id="staffList">
+                    <!-- Staff items will be added here -->
+                </div>
+
+                <button class="add-staff-btn" onclick="openStaffModal()">
+                    <span>➕</span> הוסף עובד
+                </button>
+
+                <div class="nav-buttons">
+                    <button class="btn btn-back" onclick="prevStep()">← חזור</button>
+                    <button class="btn btn-next" onclick="nextStep()">המשך →</button>
+                </div>
+            </div>
+
+            <!-- Step 4: Complete -->
+            <div class="step-content" data-step="4">
+                <div class="step-header">
+                    <div class="success-animation">
+                        <div class="checkmark">✓</div>
+                    </div>
+                    <h2>🎉 העסק מוכן!</h2>
+                    <p>שתף את הקישור עם הלקוחות שלך</p>
+                </div>
+
+                <div class="link-preview">
+                    <div class="link-url" id="bookingLink">
+                        https://your-domain.com/modern-book.html?shopId=1
+                    </div>
+                    <button class="copy-btn" onclick="copyLink()">
+                        📋 העתק קישור
+                    </button>
+                </div>
+
+                <div class="share-options">
+                    <a href="#" class="share-btn" id="whatsappShare">
+                        <span class="share-icon">💬</span>
+                        <span>WhatsApp</span>
+                    </a>
+                    <a href="#" class="share-btn" id="emailShare">
+                        <span class="share-icon">📧</span>
+                        <span>אימייל</span>
+                    </a>
+                    <a href="#" class="share-btn" id="facebookShare">
+                        <span class="share-icon">📘</span>
+                        <span>Facebook</span>
+                    </a>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="btn btn-back" onclick="prevStep()">← חזור</button>
+                    <button class="btn btn-next btn-success" onclick="goToDashboard()">
+                        🚀 כניסה למערכת
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Staff Modal -->
+    <div class="modal-overlay" id="staffModal">
+        <div class="modal">
+            <h3>➕ הוספת עובד חדש</h3>
+
+            <div class="form-group">
+                <label>שם העובד</label>
+                <input type="text" id="staffName" placeholder="שם מלא">
+            </div>
+
+            <div class="form-group">
+                <label>טלפון</label>
+                <input type="tel" id="staffPhone" placeholder="050-123-4567">
+            </div>
+
+            <div class="form-group">
+                <label>אימייל</label>
+                <input type="email" id="staffEmail" placeholder="worker@email.com">
+            </div>
+
+            <div class="modal-buttons">
+                <button class="btn btn-back" onclick="closeStaffModal()">ביטול</button>
+                <button class="btn btn-next" onclick="addStaff()">הוסף עובד</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let shopId = null;
+        let staffMembers = [];
+
+        // Get shopId from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        shopId = urlParams.get('shopId');
+
+        // Load existing data
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (shopId) {
+                try {
+                    const response = await fetch(`/api/shops/${shopId}`);
+                    const shop = await response.json();
+                    if (shop.name) {
+                        document.getElementById('businessName').value = shop.name;
+                    }
+                } catch (error) {
+                    console.error('Error loading shop:', error);
+                }
+            }
+            updateBookingLink();
+        });
+
+        function updateProgress() {
+            const progress = (currentStep / 4) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+
+            document.querySelectorAll('.step-dot').forEach((dot, index) => {
+                dot.classList.remove('active', 'completed');
+                if (index + 1 === currentStep) {
+                    dot.classList.add('active');
+                } else if (index + 1 < currentStep) {
+                    dot.classList.add('completed');
+                }
+            });
+
+            document.querySelectorAll('.step-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelector(`.step-content[data-step="${currentStep}"]`).classList.add('active');
+        }
+
+        function nextStep() {
+            if (currentStep < 4) {
+                currentStep++;
+                updateProgress();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateProgress();
+            }
+        }
+
+        async function saveAvailability() {
+            if (!shopId) {
+                nextStep();
+                return;
+            }
+
+            const selectedDays = [];
+            for (let i = 0; i < 7; i++) {
+                if (document.getElementById(`day${i}`).checked) {
+                    selectedDays.push(i);
+                }
+            }
+
+            const openTime = document.getElementById('openTime').value;
+            const closeTime = document.getElementById('closeTime').value;
+            const slotDuration = document.getElementById('slotDuration').value;
+
+            try {
+                for (const day of selectedDays) {
+                    await fetch(`/api/shops/${shopId}/avail`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            day_of_week: day,
+                            start_time: openTime,
+                            end_time: closeTime,
+                            slot_minutes: parseInt(slotDuration)
+                        })
+                    });
+                }
+                nextStep();
+            } catch (error) {
+                console.error('Error saving availability:', error);
+                nextStep();
+            }
+        }
+
+        function openStaffModal() {
+            document.getElementById('staffModal').classList.add('active');
+        }
+
+        function closeStaffModal() {
+            document.getElementById('staffModal').classList.remove('active');
+            document.getElementById('staffName').value = '';
+            document.getElementById('staffPhone').value = '';
+            document.getElementById('staffEmail').value = '';
+        }
+
+        async function addStaff() {
+            const name = document.getElementById('staffName').value;
+            const phone = document.getElementById('staffPhone').value;
+            const email = document.getElementById('staffEmail').value;
+
+            if (!name) {
+                alert('נא להזין שם עובד');
+                return;
+            }
+
+            try {
+                if (shopId) {
+                    const response = await fetch(`/api/shops/${shopId}/barbers`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name, phone, email })
+                    });
+                    const result = await response.json();
+                    staffMembers.push({ id: result.id, name, phone, email });
+                } else {
+                    staffMembers.push({ id: Date.now(), name, phone, email });
+                }
+
+                renderStaffList();
+                closeStaffModal();
+            } catch (error) {
+                console.error('Error adding staff:', error);
+                alert('שגיאה בהוספת עובד');
+            }
+        }
+
+        function removeStaff(index) {
+            staffMembers.splice(index, 1);
+            renderStaffList();
+        }
+
+        function renderStaffList() {
+            const list = document.getElementById('staffList');
+            list.innerHTML = staffMembers.map((staff, index) => `
+                <div class="staff-item">
+                    <div class="staff-info">
+                        <div class="staff-avatar">${staff.name.charAt(0)}</div>
+                        <div class="staff-details">
+                            <h4>${staff.name}</h4>
+                            <p>${staff.phone || 'לא צוין טלפון'}</p>
+                        </div>
+                    </div>
+                    <button class="remove-staff" onclick="removeStaff(${index})">הסר</button>
+                </div>
+            `).join('');
+        }
+
+        function updateBookingLink() {
+            const baseUrl = window.location.origin;
+            const link = `${baseUrl}/modern-book.html?shopId=${shopId || 1}`;
+            document.getElementById('bookingLink').textContent = link;
+
+            // Update share links
+            const encodedLink = encodeURIComponent(link);
+            const text = encodeURIComponent('קבעו תור אצלנו בקלות! 📅');
+
+            document.getElementById('whatsappShare').href = 
+                `https://wa.me/?text=${text}%20${encodedLink}`;
+            document.getElementById('emailShare').href = 
+                `mailto:?subject=${text}&body=${encodedLink}`;
+            document.getElementById('facebookShare').href = 
+                `https://www.facebook.com/sharer/sharer.php?u=${encodedLink}`;
+        }
+
+        function copyLink() {
+            const link = document.getElementById('bookingLink').textContent;
+            navigator.clipboard.writeText(link).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                btn.textContent = '✓ הועתק!';
+                setTimeout(() => {
+                    btn.textContent = '📋 העתק קישור';
+                }, 2000);
+            });
+        }
+
+        function goToDashboard() {
+            window.location.href = 'modern-admin.html';
+        }
+    </script>
+</body>
+</html>
+

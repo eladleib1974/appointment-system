@@ -1,0 +1,16 @@
+{
+  "appId": "com.torim.app",
+  "appName": "תורים",
+  "webDir": "public",
+  "bundledWebRuntime": false,
+  "server": {
+    "url": "http://192.168.1.130:8001",
+    "cleartext": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 2000,
+      "backgroundColor": "#0f0c29"
+    }
+  }
+}

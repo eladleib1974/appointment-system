@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎤 צ'אט קולי חכם - מערכת תורים</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            direction: rtl;
+        }
+        .chat-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-header {
+            background: linear-gradient(45deg, #2196F3, #21CBF3);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .chat-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+        .message {
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 15px;
+            max-width: 80%;
+            animation: slideIn 0.3s ease;
+        }
+        .user-message {
+            background: #2196F3;
+            color: white;
+            margin-left: auto;
+            text-align: right;
+        }
+        .ai-message {
+            background: white;
+            border: 1px solid #ddd;
+            text-align: right;
+        }
+        .voice-controls {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #ddd;
+            text-align: center;
+        }
+        .voice-btn {
+            background: linear-gradient(45deg, #ff4081, #ff6ec7);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+        .voice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255,64,129,0.3);
+        }
+        .voice-btn.listening {
+            background: linear-gradient(45deg, #ff1744, #ff5722);
+            animation: pulse 1s infinite;
+        }
+        .status {
+            padding: 10px;
+            font-size: 0.9rem;
+            color: #666;
+            text-align: center;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .feature-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 10px 0;
+            justify-content: center;
+        }
+        .feature-btn {
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        .feature-btn:hover {
+            background: #2196F3;
+            color: white;
+        }
+        .booking-indicator {
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        .booking-step {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 10px;
+            margin: 5px 0;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>🎤 צ'אט קולי חכם</h1>
+            <p>דברו איתי כדי לקבוע תורים ולקבל מידע!</p>
+        </div>
+        
+        <div id="bookingIndicator" class="booking-indicator" style="display: none;">
+            🎯 קובע תור עכשיו - <span id="bookingStep"></span>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="message ai-message">
+                <strong>🤖 עוזר חכם:</strong><br>
+                שלום! אני כאן לעזור לכם לקבוע תורים ולענות על שאלות.<br>
+                לחצו על הכפתור ותתחילו לדבר איתי! 🎤
+            </div>
+        </div>
+        
+        <div class="feature-buttons">
+            <div class="feature-btn" onclick="quickMessage('אני רוצה לקבוע תור')">📅 קביעת תור</div>
+            <div class="feature-btn" onclick="quickMessage('איזה שעות אתם פתוחים?')">⏰ שעות פתיחה</div>
+            <div class="feature-btn" onclick="quickMessage('איך לבטל תור?')">❌ ביטול תור</div>
+            <div class="feature-btn" onclick="quickMessage('מה המחירים?')">💰 מחירים</div>
+        </div>
+        
+        <div class="voice-controls">
+            <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()">
+                🎤 התחל לדבר
+            </button>
+            <button class="voice-btn" onclick="clearChat()" style="background: #666;">
+                🗑️ נקה צ'אט
+            </button>
+        </div>
+        
+        <div class="status" id="status">לחץ על הכפתור ותתחיל לדבר...</div>
+    </div>
+
+    <script>
+        let recognition;
+        let isListening = false;
+        let synthesis = window.speechSynthesis;
+        
+        // Booking conversation state
+        let bookingState = {
+            active: false,
+            step: 'none', // 'staff_selection', 'alternative_selection', 'slot_selected', 'name', 'phone', 'email', 'confirm'
+            selectedSlot: null,
+            selectedStaff: null,
+            availableStaff: [],
+            alternativeSlots: [],
+            requestedDay: null,
+            customerName: '',
+            customerPhone: '',
+            customerEmail: ''
+        };
+
+        // Initialize Speech Recognition
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'he-IL'; // Hebrew
+            
+            recognition.onstart = function() {
+                isListening = true;
+                document.getElementById('voiceBtn').textContent = '🛑 עצור הקלטה';
+                document.getElementById('voiceBtn').classList.add('listening');
+                document.getElementById('status').textContent = '🎤 מאזין... דברו עכשיו!';
+            };
+            
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                addMessage(transcript, 'user');
+                processUserMessage(transcript);
+            };
+            
+            recognition.onerror = function(event) {
+                console.error('Speech recognition error:', event.error);
+                document.getElementById('status').textContent = '❌ שגיאה בזיהוי קול. נסו שוב.';
+                resetVoiceButton();
+            };
+            
+            recognition.onend = function() {
+                resetVoiceButton();
+            };
+        } else {
+            document.getElementById('status').textContent = '❌ הדפדפן לא תומך בזיהוי קול';
+        }
+
+        function toggleVoice() {
+            if (!recognition) {
+                alert('הדפדפן לא תומך בזיהוי קול');
+                return;
+            }
+            
+            if (isListening) {
+                recognition.stop();
+            } else {
+                recognition.start();
+            }
+        }
+
+        function resetVoiceButton() {
+            isListening = false;
+            document.getElementById('voiceBtn').textContent = '🎤 התחל לדבר';
+            document.getElementById('voiceBtn').classList.remove('listening');
+            document.getElementById('status').textContent = 'לחץ על הכפתור ותתחיל לדבר...';
+        }
+
+        function addMessage(text, sender) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            if (sender === 'user') {
+                messageDiv.innerHTML = `<strong>👤 אתם:</strong><br>${text}`;
+            } else {
+                messageDiv.innerHTML = `<strong>🤖 עוזר חכם:</strong><br>${text}`;
+            }
+            
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // פונקציה לניקוי טקסט מאימוג'ים וסימנים לפני הקראה
+        function cleanTextForSpeech(text) {
+            return text
+                // הסרת אימוג'ים
+                .replace(/[\u{1F600}-\u{1F64F}]|[\u{1F300}-\u{1F5FF}]|[\u{1F680}-\u{1F6FF}]|[\u{1F1E0}-\u{1F1FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]/gu, '')
+                // הסרת סימנים מיוחדים נוספים
+                .replace(/[🎯🔍📋📅⏰👨‍💼👤📞🏪✅❌⚠️💡🎉😔🤔]/g, '')
+                // הסרת כוכביות ועיצוב
+                .replace(/\*\*/g, '')
+                .replace(/\*/g, '')
+                // הסרת סימני ציון ורשימות
+                .replace(/•/g, '')
+                .replace(/→/g, '')
+                .replace(/▪/g, '')
+                .replace(/‍/g, '')
+                // הסרת מספרים בתחילת שורה (רשימות)
+                .replace(/^\d+\./gm, '')
+                // הסרת קווים וסימנים
+                .replace(/[-─━═]/g, '')
+                // הסרת שורות ריקות מרובות
+                .replace(/\n\s*\n/g, '. ')
+                // הסרת שבירות שורה
+                .replace(/\n/g, '. ')
+                // הסרת רווחים מיותרים
+                .replace(/\s+/g, ' ')
+                // הסרת נקודות מרובות
+                .replace(/\.+/g, '.')
+                .trim();
+        }
+
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                // נקה את הטקסט לפני ההקראה
+                const cleanText = cleanTextForSpeech(text);
+                console.log('🎙️ Original text:', text);
+                console.log('🎙️ Cleaned text:', cleanText);
+                
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = 'he-IL';
+                utterance.rate = 0.9;
+                utterance.pitch = 1;
+                synthesis.speak(utterance);
+            }
+        }
+
+        async function processUserMessage(message) {
+            document.getElementById('status').textContent = '🤖 חושב על תשובה...';
+            
+            try {
+                const response = await generateSmartAIResponse(message);
+                addMessage(response, 'ai');
+                speak(response);
+            } catch (error) {
+                console.error('Error processing message:', error);
+                const fallbackResponse = generateAIResponse(message);
+                addMessage(fallbackResponse, 'ai');
+                speak(fallbackResponse);
+            } finally {
+                document.getElementById('status').textContent = 'לחץ על הכפתור ותתחיל לדבר...';
+            }
+        }
+
+        async function generateSmartAIResponse(message) {
+            const msg = message.toLowerCase();
+            
+            // Handle booking conversation flow
+            if (bookingState.active) {
+                return await handleBookingConversation(message);
+            }
+            
+            // 🎯 זיהוי בקשת קביעת תור מלאה עם כל הפרטים
+            if (msg.includes('קבע לי תור') && msg.includes('שמי')) {
+                console.log('🎯 Full booking request detected in voice chat!');
+                
+                const voiceData = extractBookingDataFromSpeech(message);
+                
+                if (voiceData.barberName && voiceData.date && voiceData.time && voiceData.customerName && voiceData.phone) {
+                    console.log('📋 Complete voice booking data:', voiceData);
+                    
+                    try {
+                        // מצא את הסניף המתאים
+                        const shops = await fetch('/api/shops').then(r => r.json());
+                        let targetShop = null;
+                        
+                        if (voiceData.barberName.includes('ברוך')) {
+                            targetShop = shops.find(shop => shop.name.includes('ברוך'));
+                        } else if (voiceData.barberName.includes('אלעד')) {
+                            targetShop = shops.find(shop => shop.name.includes('אלעד'));
+                        } else if (voiceData.barberName.includes('מיכל') || voiceData.barberName.includes('שרה')) {
+                            targetShop = shops.find(shop => shop.name.includes('מיכל'));
+                        }
+                        
+                        if (targetShop) {
+                            const barbers = await fetch(`/api/shops/${targetShop.id}/barbers`).then(r => r.json());
+                            const targetBarber = barbers.find(b => 
+                                b.name.toLowerCase().includes(voiceData.barberName.toLowerCase().split(' ')[0])
+                            ) || barbers[0];
+                            
+                            if (targetBarber) {
+                                // המרת תאריך ושעה ל-ISO format
+                                const dateTimeString = `${voiceData.date}T${voiceData.time}:00.000Z`;
+                                const startIso = new Date(dateTimeString).toISOString();
+                                
+                                const bookingData = {
+                                    customer_name: voiceData.customerName,
+                                    customer_phone: voiceData.phone,
+                                    customer_email: `${voiceData.customerName.replace(/\s+/g, '')}@temp.com`,
+                                    start_iso: startIso,
+                                    barber_id: targetBarber.id
+                                };
+                                
+                                console.log('📤 Sending voice booking request:', bookingData);
+                                const response = await fetch(`/api/shops/${targetShop.id}/book`, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify(bookingData)
+                                });
+                                
+                                const result = await response.json();
+                                
+                                if (response.ok) {
+                                    return `🎉 מעולה! התור נקבע בהצלחה!
+
+📅 תאריך: ${voiceData.date}
+⏰ שעה: ${voiceData.time}  
+👨‍💼 עובד: ${targetBarber.name}
+👤 לקוח: ${voiceData.customerName}
+📞 טלפון: ${voiceData.phone}
+🏪 סניף: ${targetShop.name}
+
+מספר תור: ${result.bookingId}
+
+תקבלו אישור במייל ותזכורת 24 שעות לפני התור. תודה רבה!`;
+                                } else {
+                                    return `😔 מצטער, הייתה בעיה בקביעת התור: ${result.error}. בואו ננסה שוב או תתקשרו ישירות למספרה.`;
+                                }
+                            }
+                        }
+                        
+                        return `⚠️ לא מצאתי את העובד "${voiceData.barberName}". העובדים שלנו הם: ברוך לוי, אלעד, מיכל ושרה. נסו שוב עם אחד מהשמות האלה.`;
+                    } catch (error) {
+                        console.error('❌ Error in voice booking:', error);
+                        return 'מצטער, יש לי בעיה קטנה בקביעת התור. בואו ננסה שוב או תתקשרו ישירות למספרה.';
+                    }
+                } else {
+                    return `📝 זיהיתי שאתם רוצים לקבוע תור, אבל חסרים כמה פרטים:
+
+🔍 מה שזיהיתי:
+${voiceData.barberName ? `✅ עובד: ${voiceData.barberName}` : '❌ עובד: לא זוהה'}
+${voiceData.date ? `✅ תאריך: ${voiceData.date}` : '❌ תאריך: לא זוהה'}
+${voiceData.time ? `✅ שעה: ${voiceData.time}` : '❌ שעה: לא זוהה'}
+${voiceData.customerName ? `✅ שם: ${voiceData.customerName}` : '❌ שם: לא זוהה'}
+${voiceData.phone ? `✅ טלפון: ${voiceData.phone}` : '❌ טלפון: לא זוהה'}
+
+💡 אמרו משהו כמו: "קבע לי תור אצל ברוך לוי ב 28.9.25 בשעה 16:00, שמי דן 051111111"`;
+                }
+            }
+            
+            // 🎯 זיהוי בקשת זמינות לעובד ספציפי
+            if ((msg.includes('ברוך') || msg.includes('אלעד') || msg.includes('מיכל') || msg.includes('שרה')) && 
+                (msg.includes('תור') || msg.includes('פנוי') || msg.includes('זמינות')) &&
+                !msg.includes('קבע')) {
+                
+                let barberName = '';
+                if (msg.includes('ברוך')) barberName = 'ברוך לוי';
+                else if (msg.includes('אלעד')) barberName = 'אלעד';
+                else if (msg.includes('מיכל')) barberName = 'מיכל';
+                else if (msg.includes('שרה')) barberName = 'שרה';
+                
+                try {
+                    const shops = await fetch('/api/shops').then(r => r.json());
+                    let targetShop = null;
+                    
+                    if (barberName.includes('ברוך')) {
+                        targetShop = shops.find(shop => shop.name.includes('ברוך'));
+                    } else if (barberName.includes('אלעד')) {
+                        targetShop = shops.find(shop => shop.name.includes('אלעד'));
+                    } else if (barberName.includes('מיכל') || barberName.includes('שרה')) {
+                        targetShop = shops.find(shop => shop.name.includes('מיכל'));
+                    }
+                    
+                    if (targetShop) {
+                        // בדוק זמינות לתאריך המבוקש או למחר
+                        let checkDate = new Date();
+                        let dateDescription = 'למחר';
+                        
+                        // זיהוי תאריכים ספציפיים בהודעה
+                        // חיפוש תאריכים בפורמט DD.MM או DD/MM
+                        const specificDateMatch = message.match(/(\d{1,2})[./](\d{1,2})/);
+                        if (specificDateMatch) {
+                            const day = parseInt(specificDateMatch[1]);
+                            const month = parseInt(specificDateMatch[2]) - 1; // חודשים מתחילים מ-0
+                            checkDate = new Date(2025, month, day);
+                            const dayName = checkDate.toLocaleDateString('he-IL', {weekday: 'long'});
+                            const dateFormatted = checkDate.toLocaleDateString('he-IL');
+                            dateDescription = `ביום ${dayName} (${dateFormatted})`;
+                        } else if (msg.includes('אוקטובר') || msg.includes('באוקטובר')) {
+                            // אוקטובר = חודש 10
+                            checkDate = new Date(2025, 9, 1); // אוקטובר 2025
+                            dateDescription = 'באוקטובר 2025';
+                        } else if (msg.includes('נובמבר') || msg.includes('בנובמבר')) {
+                            checkDate = new Date(2025, 10, 1); // נובמבר 2025
+                            dateDescription = 'בנובמבר 2025';
+                        } else if (msg.includes('דצמבר') || msg.includes('בדצמבר')) {
+                            checkDate = new Date(2025, 11, 1); // דצמבר 2025
+                            dateDescription = 'בדצמבר 2025';
+                        } else if (msg.includes('מחר')) {
+                            checkDate.setDate(checkDate.getDate() + 1);
+                            dateDescription = 'מחר';
+                        } else if (msg.includes('היום')) {
+                            dateDescription = 'היום';
+                        } else if (msg.includes('השבוע')) {
+                            checkDate.setDate(checkDate.getDate() + 3);
+                            dateDescription = 'השבוע';
+                        } else if (msg.includes('חמישי') && (msg.includes('אוקטובר') || msg.includes('לאוקטובר'))) {
+                            // יום חמישי באוקטובר - נמצא את החמישי הראשון
+                            checkDate = new Date(2025, 9, 3); // 3.10.2025 הוא חמישי
+                            const dayName = checkDate.toLocaleDateString('he-IL', {weekday: 'long'});
+                            const dateFormatted = checkDate.toLocaleDateString('he-IL');
+                            dateDescription = `ביום ${dayName} (${dateFormatted})`;
+                        } else if (msg.includes('ראשון') && (msg.includes('אוקטובר') || msg.includes('לאוקטובר'))) {
+                            checkDate = new Date(2025, 9, 6); // 6.10.2025 הוא ראשון
+                            const dayName = checkDate.toLocaleDateString('he-IL', {weekday: 'long'});
+                            const dateFormatted = checkDate.toLocaleDateString('he-IL');
+                            dateDescription = `ביום ${dayName} (${dateFormatted})`;
+                        } else if (msg.includes('שני') && (msg.includes('אוקטובר') || msg.includes('לאוקטובר'))) {
+                            checkDate = new Date(2025, 9, 7); // 7.10.2025 הוא שני
+                            const dayName = checkDate.toLocaleDateString('he-IL', {weekday: 'long'});
+                            const dateFormatted = checkDate.toLocaleDateString('he-IL');
+                            dateDescription = `ביום ${dayName} (${dateFormatted})`;
+                        } else {
+                            // ברירת מחדל - מחר
+                            checkDate.setDate(checkDate.getDate() + 1);
+                            dateDescription = 'מחר';
+                        }
+                        
+                        const dateStr = checkDate.toISOString().split('T')[0];
+                        
+                        const response = await fetch(`/api/shops/${targetShop.id}/slots?date=${dateStr}`);
+                        const slots = await response.json();
+                        
+                        if (slots.length > 0) {
+                            const timeSlots = slots.slice(0, 5).map(slot => {
+                                let time = 'זמן לא זמין';
+                                if (slot.display) {
+                                    time = slot.display.split(' ')[1] || slot.display;
+                                } else if (slot.start_iso) {
+                                    const date = new Date(slot.start_iso);
+                                    time = date.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+                                }
+                                return `⏰ ${time}`;
+                            }).join(', ');
+                            
+                            return `🎯 זמינות אצל ${barberName} ב${targetShop.name} ${dateDescription}:
+
+${timeSlots}
+
+📞 טלפון הסניף: ${targetShop.phone || '03-1234567'}
+
+💡 לקביעת תור, אמרו: "קבע לי תור אצל ${barberName} ב1.10.25 בשעה 10:00, שמי [השם שלכם] [הטלפון שלכם]"`;
+                        } else {
+                            return `😔 ${dateDescription} אין תורים פנויים אצל ${barberName}. תרצו לבדוק תאריך אחר או עובד אחר?`;
+                        }
+                    }
+                    
+                    return `⚠️ לא מצאתי את העובד "${barberName}". העובדים שלנו הם: ברוך לוי, אלעד, מיכל ושרה.`;
+                } catch (error) {
+                    console.error('❌ Error checking availability:', error);
+                    return `מצטער, יש לי בעיה קטנה בבדיקת הזמינות של ${barberName}. בואו ננסה שוב או תתקשרו ישירות למספרה.`;
+                }
+            }
+            
+            // Check if user is asking about appointment availability for specific days
+            if (msg.includes('תור')) {
+                // Check for specific days
+                if (msg.includes('ראשון') || msg.includes('יום 1') || msg.includes('sunday')) {
+                    return await startBookingProcess('sunday');
+                }
+                if (msg.includes('שני') || msg.includes('יום 2') || msg.includes('monday')) {
+                    return await startBookingProcess('monday');
+                }
+                if (msg.includes('שלישי') || msg.includes('יום 3') || msg.includes('tuesday')) {
+                    return await startBookingProcess('tuesday');
+                }
+                if (msg.includes('רביעי') || msg.includes('יום 4') || msg.includes('wednesday')) {
+                    return await startBookingProcess('wednesday');
+                }
+                if (msg.includes('חמישי') || msg.includes('יום 5') || msg.includes('thursday')) {
+                    return await startBookingProcess('thursday');
+                }
+                if (msg.includes('שישי') || msg.includes('יום 6') || msg.includes('friday')) {
+                    return await startBookingProcess('friday');
+                }
+                if (msg.includes('שבת') || msg.includes('יום 7') || msg.includes('saturday')) {
+                    return 'מצטערים, אנחנו סגורים בשבת. תוכלו לבחור יום אחר?';
+                }
+                if (msg.includes('מחר')) {
+                    return await getTomorrowAvailability();
+                }
+                if (msg.includes('בקרוב')) {
+                    return await getNextAvailableSlots();
+                }
+            }
+            
+            // If asking about specific time
+            const timeMatch = msg.match(/(\d{1,2}):?(\d{0,2})/);
+            if (msg.includes('תור') && timeMatch) {
+                const hour = timeMatch[1];
+                const minute = timeMatch[2] || '00';
+                return await checkSpecificTimeAvailability(hour, minute);
+            }
+            
+            // Fall back to simple responses
+            return generateAIResponse(message);
+        }
+
+        async function startBookingProcess(requestedDay) {
+            try {
+                // First, get available staff
+                const staffResponse = await fetch('/api/shops/1/barbers');
+                const staff = await staffResponse.json();
+                
+                if (staff.length === 0) {
+                    return 'מצטער, אין מטפלים זמינים כרגע. אנא צרו קשר ישירות.';
+                }
+                
+                bookingState.availableStaff = staff;
+                bookingState.requestedDay = requestedDay;
+                bookingState.active = true;
+                bookingState.step = 'staff_selection';
+                updateBookingIndicator();
+                
+                // Create staff list for voice
+                const staffNames = staff.map((s, index) => `${index + 1}. ${s.name} - ${s.specialties.join(', ') || 'מטפל כללי'}`).join(', ');
+                
+                const dayNames = {
+                    'sunday': 'יום ראשון',
+                    'monday': 'יום שני', 
+                    'tuesday': 'יום שלישי',
+                    'wednesday': 'יום רביעי',
+                    'thursday': 'יום חמישי',
+                    'friday': 'יום שישי'
+                };
+                
+                return `מעולה! אתם מחפשים תור ל${dayNames[requestedDay]}. יש לנו ${staff.length} מטפלים זמינים:
+                
+${staffNames}
+
+איזה מטפל תעדיפו? תגידו את המספר או את השם של המטפל.`;
+                
+            } catch (error) {
+                console.error('Error getting staff:', error);
+                return 'יש בעיה בטעינת רשימת המטפלים. בואו ננסה שוב בעוד רגע.';
+            }
+        }
+
+        async function checkWednesdayAvailability() {
+            try {
+                // Get next Wednesday
+                const today = new Date();
+                const nextWednesday = getNextDayOfWeek(today, 3); // Wednesday = 3
+                
+                const response = await fetch(`/api/shops/1/slots?date=${nextWednesday.toISOString().split('T')[0]}`);
+                const slots = await response.json();
+                
+                if (slots.length === 0) {
+                    return `יום רביעי הקרוב (${nextWednesday.toLocaleDateString('he-IL')}) מלא לגמרי 😔. בואו נבדוק תאריכים אחרים? אני יכול לחפש לכם את התור הקרוב ביותר!`;
+                }
+                
+                const morningSlots = slots.filter(slot => {
+                    const hour = new Date(slot.start_iso).getHours();
+                    return hour >= 9 && hour <= 12;
+                });
+                
+                if (morningSlots.length > 0) {
+                    const firstSlot = morningSlots[0];
+                    const time = new Date(firstSlot.start_iso).toLocaleTimeString('he-IL', {hour: '2-digit', minute: '2-digit'});
+                    
+                    // Start booking process
+                    bookingState.selectedSlot = firstSlot;
+                    bookingState.active = true;
+                    bookingState.step = 'slot_selected';
+                    updateBookingIndicator();
+                    
+                    return `מצוין! יש לי תור פנוי ביום רביעי הקרוב (${nextWednesday.toLocaleDateString('he-IL')}) בשעה ${time}! האם תרצו לקבוע את התור הזה? תגידו 'כן' או 'לא'.`;
+                } else {
+                    const availableTimes = slots.slice(0, 3).map(slot => 
+                        new Date(slot.start_iso).toLocaleTimeString('he-IL', {hour: '2-digit', minute: '2-digit'})
+                    ).join(', ');
+                    return `ביום רביעי יש תורים זמינים בשעות: ${availableTimes}. איזה שעה מתאימה לכם?`;
+                }
+            } catch (error) {
+                console.error('Error checking availability:', error);
+                return 'יש לי בעיה קטנה בבדיקת הזמינות. בואו נחזור בעוד רגע או אתם יכולים להתקשר ישירות!';
+            }
+        }
+
+        async function getNextAvailableSlots() {
+            try {
+                const today = new Date();
+                const nextWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+                
+                // Check next 3 days
+                for (let i = 1; i <= 3; i++) {
+                    const checkDate = new Date(today.getTime() + i * 24 * 60 * 60 * 1000);
+                    const response = await fetch(`/api/shops/1/slots?date=${checkDate.toISOString().split('T')[0]}`);
+                    const slots = await response.json();
+                    
+                    if (slots.length > 0) {
+                        const firstSlot = slots[0];
+                        const dayName = checkDate.toLocaleDateString('he-IL', {weekday: 'long'});
+                        const date = checkDate.toLocaleDateString('he-IL');
+                        const time = new Date(firstSlot.start_iso).toLocaleTimeString('he-IL', {hour: '2-digit', minute: '2-digit'});
+                        
+                        return `התור הקרוב ביותר זמין הוא ביום ${dayName} (${date}) בשעה ${time}. האם זה מתאים לכם? אם כן, תגידו לי שם ומספר טלפון ואני אקבע את התור!`;
+                    }
+                }
+                
+                return 'נראה שהשבוע הקרוב די עמוס! בואו נבדוק את השבוע הבא. אתם יכולים להתקשר או לבדוק דרך האתר בkodak.co.il';
+            } catch (error) {
+                console.error('Error getting next slots:', error);
+                return 'יש לי בעיה קטנה בבדיקת התורים. בואו נחזור בעוד רגע!';
+            }
+        }
+
+        async function checkSpecificTimeAvailability(hour, minute) {
+            try {
+                const today = new Date();
+                const nextWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+                
+                // Check next few days for the specific time
+                for (let i = 1; i <= 5; i++) {
+                    const checkDate = new Date(today.getTime() + i * 24 * 60 * 60 * 1000);
+                    const response = await fetch(`/api/shops/1/slots?date=${checkDate.toISOString().split('T')[0]}`);
+                    const slots = await response.json();
+                    
+                    const requestedSlot = slots.find(slot => {
+                        const slotTime = new Date(slot.start_iso);
+                        return slotTime.getHours() == hour && Math.abs(slotTime.getMinutes() - parseInt(minute)) <= 15;
+                    });
+                    
+                    if (requestedSlot) {
+                        const dayName = checkDate.toLocaleDateString('he-IL', {weekday: 'long'});
+                        const date = checkDate.toLocaleDateString('he-IL');
+                        const time = new Date(requestedSlot.start_iso).toLocaleTimeString('he-IL', {hour: '2-digit', minute: '2-digit'});
+                        
+                        return `מצוין! יש לי תור פנוי ביום ${dayName} (${date}) בשעה ${time}. האם תרצו לקבוע? רק תגידו לי שם ומספר טלפון!`;
+                    }
+                }
+                
+                return `לצערי אין תורים פנויים בשעה ${hour}:${minute.padStart(2, '0')} בימים הקרובים. יש לי תורים בשעות אחרות - תרצו לשמוע?`;
+            } catch (error) {
+                console.error('Error checking specific time:', error);
+                return 'יש לי בעיה קטנה בבדיקת השעה הספציפית. בואו נבדוק אפשרויות אחרות!';
+            }
+        }
+
+        async function getTomorrowAvailability() {
+            try {
+                const tomorrow = new Date();
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                
+                const response = await fetch(`/api/shops/1/slots?date=${tomorrow.toISOString().split('T')[0]}`);
+                const slots = await response.json();
+                
+                if (slots.length === 0) {
+                    return `מחר (${tomorrow.toLocaleDateString('he-IL')}) אין תורים פנויים 😔. בואו נבדוק את היום שאחרי או השבוע הבא?`;
+                }
+                
+                const availableTimes = slots.slice(0, 3).map(slot => 
+                    new Date(slot.start_iso).toLocaleTimeString('he-IL', {hour: '2-digit', minute: '2-digit'})
+                ).join(', ');
+                
+                return `מחר (${tomorrow.toLocaleDateString('he-IL')}) יש תורים פנויים בשעות: ${availableTimes}. איזה שעה מתאימה לכם?`;
+            } catch (error) {
+                console.error('Error checking tomorrow availability:', error);
+                return 'יש לי בעיה קטנה בבדיקת תורי מחר. בואו נבדוק תאריכים אחרים!';
+            }
+        }
+
+        async function handleBookingConversation(message) {
+            const msg = message.toLowerCase().trim();
+            
+            switch (bookingState.step) {
+                case 'staff_selection':
+                    return await handleStaffSelection(message);
+                    
+                case 'alternative_selection':
+                    return await handleAlternativeSelection(message);
+                    
+                case 'slot_selected':
+                    if (msg.includes('כן') || msg.includes('בסדר') || msg.includes('אוקיי') || msg.includes('רוצה') && !msg.includes('לא רוצה')) {
+                        bookingState.step = 'name';
+                        updateBookingIndicator();
+                        return 'נהדר! בואו נתחיל לקבוע את התור. איך קוראים לכם? תגידו את השם המלא שלכם.';
+                    } else if (msg.includes('לא') || msg.includes('לא רוצה') || msg.includes('בטל') || msg.includes('שעה אחרת') || msg.includes('זמן אחר')) {
+                        if (msg.includes('שעה אחרת') || msg.includes('זמן אחר') || msg.includes('לא רוצה')) {
+                            return await findAlternativeSlots();
+                        } else {
+                            resetBookingState();
+                            return 'בסדר גמור! אם תרצו לקבוע תור אחר, פשוט תגידו לי מתי אתם מעוניינים. איך אני יכול לעזור עוד?';
+                        }
+                    } else {
+                        return 'לא הבנתי לגמרי. האם תרצו לקבוע את התור? תגידו "כן" או "לא". אם תרצו שעה אחרת, תגידו "שעה אחרת".';
+                    }
+                    
+                case 'name':
+                    if (msg.length < 2) {
+                        return 'השם נשמע קצר. תוכלו לחזור ולהגיד את השם המלא שלכם?';
+                    }
+                    bookingState.customerName = message.trim();
+                    bookingState.step = 'phone';
+                    updateBookingIndicator();
+                    return `תודה ${bookingState.customerName}! עכשיו אני צריך את מספר הטלפון שלכם. תגידו את המספר בבקשה.`;
+                    
+                case 'phone':
+                    const phoneMatch = msg.match(/[\d\-\+\s]+/);
+                    if (!phoneMatch || phoneMatch[0].replace(/[\-\s]/g, '').length < 9) {
+                        return 'המספר לא נשמע שלם. תוכלו לחזור ולהגיד את מספר הטלפון? למשל: אפס חמישים אחד שתיים שלוש ארבע חמש שש שבע.';
+                    }
+                    bookingState.customerPhone = formatPhoneNumber(phoneMatch[0]);
+                    bookingState.step = 'email';
+                    updateBookingIndicator();
+                    return `מעולה! קיבלתי את המספר ${bookingState.customerPhone}. עכשיו אני צריך את כתובת המייל שלכם לאישור התור. תגידו את המייל בבקשה.`;
+                    
+                case 'email':
+                    const emailMatch = msg.match(/[\w\.-]+@[\w\.-]+\.\w+/);
+                    if (!emailMatch && !msg.includes('@') && !msg.includes('אין') && !msg.includes('בלי')) {
+                        return 'לא הצלחתי לזהות כתובת מייל. תוכלו לחזור ולהגיד את המייל? או תגידו "אין לי מייל" אם אין לכם.';
+                    }
+                    
+                    if (msg.includes('אין') || msg.includes('בלי') || msg.includes('לא רוצה')) {
+                        bookingState.customerEmail = '';
+                    } else {
+                        bookingState.customerEmail = emailMatch ? emailMatch[0] : message.trim();
+                    }
+                    
+                    bookingState.step = 'confirm';
+                    updateBookingIndicator();
+                    return await generateBookingConfirmation();
+                    
+                case 'confirm':
+                    if (msg.includes('כן') || msg.includes('בסדר') || msg.includes('אישור') || msg.includes('אוקיי')) {
+                        return await completeBooking();
+                    } else if (msg.includes('לא') || msg.includes('בטל') || msg.includes('לא נכון')) {
+                        resetBookingState();
+                        return 'בסדר, ביטלתי את התור. אם תרצו לנסות שוב או לקבוע תור אחר, פשוט תגידו לי!';
+                    } else {
+                        return 'לא הבנתי. האם הפרטים נכונים ואתם רוצים לאשר את התור? תגידו "כן" או "לא".';
+                    }
+                    
+                default:
+                    resetBookingState();
+                    return 'משהו השתבש. בואו נתחיל מחדש. איך אני יכול לעזור לכם?';
+            }
+        }
+
+        async function handleStaffSelection(message) {
+            const msg = message.toLowerCase().trim();
+            
+            // Try to find staff by number
+            const numberMatch = msg.match(/(\d+)/);
+            if (numberMatch) {
+                const staffIndex = parseInt(numberMatch[1]) - 1;
+                if (staffIndex >= 0 && staffIndex < bookingState.availableStaff.length) {
+                    bookingState.selectedStaff = bookingState.availableStaff[staffIndex];
+                    return await findAvailableSlots();
+                }
+            }
+            
+            // Try to find staff by name (improved matching)
+            const selectedStaff = bookingState.availableStaff.find(staff => {
+                const staffName = staff.name.toLowerCase();
+                const nameParts = staffName.split(' ');
+                
+                // Check if message contains full name
+                if (staffName.includes(msg) || msg.includes(staffName)) {
+                    return true;
+                }
+                
+                // Check if message contains any name part
+                return nameParts.some(part => 
+                    part.length > 2 && (msg.includes(part) || part.includes(msg))
+                );
+            });
+            
+            if (selectedStaff) {
+                bookingState.selectedStaff = selectedStaff;
+                return await findAvailableSlots();
+            }
+            
+            // If no match found
+            const staffNames = bookingState.availableStaff.map((s, index) => `${index + 1}. ${s.name}`).join(', ');
+            return `לא הצלחתי לזהות את המטפל. תוכלו לחזור ולהגיד את המספר או השם?
+            
+המטפלים הזמינים: ${staffNames}`;
+        }
+
+        async function findAvailableSlots() {
+            try {
+                const today = new Date();
+                
+                // If user requested specific day, try to find that day first
+                if (bookingState.requestedDay) {
+                    const targetDay = getNextSpecificDay(bookingState.requestedDay);
+                    if (targetDay) {
+                        const response = await fetch(`/api/shops/1/slots?date=${targetDay.toISOString().split('T')[0]}&barber_id=${bookingState.selectedStaff.id}`);
+                        const slots = await response.json();
+                        
+                        if (slots.length > 0) {
+                            const firstSlot = slots[0];
+                            bookingState.selectedSlot = firstSlot;
+                            bookingState.step = 'slot_selected';
+                            updateBookingIndicator();
+                            
+                            const dayName = targetDay.toLocaleDateString('he-IL', {weekday: 'long'});
+                            const date = targetDay.toLocaleDateString('he-IL');
+                            const time = new Date(firstSlot.start_iso).toLocaleTimeString('he-IL', {hour: '2-digit', minute: '2-digit'});
+                            
+                            return `מצוין! בחרתם ב${bookingState.selectedStaff.name}.
+                            
+יש תור פנוי ביום ${dayName} המבוקש (${date}) בשעה ${time}.
+
+האם תרצו לקבוע את התור הזה? תגידו 'כן' או 'לא'.`;
+                        } else {
+                            // If no slots on requested day, look for alternatives
+                            const dayNames = {
+                                'sunday': 'ראשון',
+                                'monday': 'שני', 
+                                'tuesday': 'שלישי',
+                                'wednesday': 'רביעי',
+                                'thursday': 'חמישי',
+                                'friday': 'שישי'
+                            };
+                            
+                            return `מצטער, ביום ${dayNames[bookingState.requestedDay]} הקרוב אין תורים פנויים אצל ${bookingState.selectedStaff.name}. 
+                            
+בואו נמצא לכם תור קרוב ביותר בימים אחרים?`;
+                        }
+                    }
+                }
+                
+                // Find next available slot for selected staff (any day)
+                for (let i = 1; i <= 7; i++) {
+                    const checkDate = new Date(today.getTime() + i * 24 * 60 * 60 * 1000);
+                    const response = await fetch(`/api/shops/1/slots?date=${checkDate.toISOString().split('T')[0]}&barber_id=${bookingState.selectedStaff.id}`);
+                    const slots = await response.json();
+                    
+                    if (slots.length > 0) {
+                        const firstSlot = slots[0];
+                        bookingState.selectedSlot = firstSlot;
+                        bookingState.step = 'slot_selected';
+                        updateBookingIndicator();
+                        
+                        const dayName = checkDate.toLocaleDateString('he-IL', {weekday: 'long'});
+                        const date = checkDate.toLocaleDateString('he-IL');
+                        const time = new Date(firstSlot.start_iso).toLocaleTimeString('he-IL', {hour: '2-digit', minute: '2-digit'});
+                        
+                        return `התור הקרוב ביותר זמין אצל ${bookingState.selectedStaff.name} הוא ביום ${dayName} (${date}) בשעה ${time}.
+
+האם תרצו לקבוע את התור הזה? תגידו 'כן' או 'לא'.`;
+                    }
+                }
+                
+                return `מצטער, ${bookingState.selectedStaff.name} לא זמין בשבוע הקרוב. תרצו לבחור מטפל אחר או לבדוק תאריכים רחוקים יותר?`;
+                
+            } catch (error) {
+                console.error('Error finding slots:', error);
+                return 'יש בעיה בבדיקת הזמינות. בואו ננסה שוב.';
+            }
+        }
+
+        async function handleAlternativeSelection(message) {
+            const msg = message.toLowerCase().trim();
+            
+            // Try to find number
+            const numberMatch = msg.match(/(\d+)/);
+            if (numberMatch) {
+                const choice = parseInt(numberMatch[1]) - 1;
+                if (choice >= 0 && choice < bookingState.alternativeSlots.length) {
+                    const selectedSlot = bookingState.alternativeSlots[choice];
+                    bookingState.selectedSlot = selectedSlot;
+                    bookingState.step = 'slot_selected';
+                    updateBookingIndicator();
+                    
+                    return `מעולה! בחרתם ביום ${selectedSlot.dayName} (${selectedSlot.date}) בשעה ${selectedSlot.time} אצל ${bookingState.selectedStaff.name}.
+
+האם תרצו לקבוע את התור הזה? תגידו 'כן' או 'לא'.`;
+                }
+            }
+            
+            // If no valid choice
+            return `לא הצלחתי לזהות את הבחירה. תגידו 1, 2, או 3 לבחירת התור שאתם רוצים.`;
+        }
+
+        async function findAlternativeSlots() {
+            try {
+                const today = new Date();
+                const alternatives = [];
+                
+                // Look for alternative slots for the same staff member over next 3 days
+                for (let i = 1; i <= 3; i++) {
+                    const checkDate = new Date(today.getTime() + i * 24 * 60 * 60 * 1000);
+                    const response = await fetch(`/api/shops/1/slots?date=${checkDate.toISOString().split('T')[0]}&barber_id=${bookingState.selectedStaff.id}`);
+                    const slots = await response.json();
+                    
+                    if (slots.length > 0) {
+                        // Take first 2 slots from each day
+                        const daySlots = slots.slice(0, 2).map(slot => ({
+                            ...slot,
+                            dayName: checkDate.toLocaleDateString('he-IL', {weekday: 'long'}),
+                            date: checkDate.toLocaleDateString('he-IL'),
+                            time: new Date(slot.start_iso).toLocaleTimeString('he-IL', {hour: '2-digit', minute: '2-digit'})
+                        }));
+                        alternatives.push(...daySlots);
+                    }
+                }
+                
+                if (alternatives.length === 0) {
+                    return `מצטער, אין תורים נוספים זמינים אצל ${bookingState.selectedStaff.name} בימים הקרובים. תרצו לבחור מטפל אחר?`;
+                }
+                
+                // Present alternatives
+                const alternativesList = alternatives.slice(0, 3).map((slot, index) => 
+                    `${index + 1}. ${slot.dayName} (${slot.date}) בשעה ${slot.time}`
+                ).join('\n');
+                
+                bookingState.alternativeSlots = alternatives.slice(0, 3);
+                bookingState.step = 'alternative_selection';
+                updateBookingIndicator();
+                
+                return `בוודאי! יש לי עוד כמה אפשרויות אצל ${bookingState.selectedStaff.name}:
+
+${alternativesList}
+
+איזה תור תעדיפו? תגידו את המספר (1, 2, או 3).`;
+                
+            } catch (error) {
+                console.error('Error finding alternatives:', error);
+                return 'יש בעיה בחיפוש תורים אלטרנטיביים. בואו ננסה שוב.';
+            }
+        }
+
+        function getNextSpecificDay(dayName) {
+            const today = new Date();
+            const dayNumbers = {
+                'sunday': 0,
+                'monday': 1,
+                'tuesday': 2,
+                'wednesday': 3,
+                'thursday': 4,
+                'friday': 5,
+                'saturday': 6
+            };
+            
+            const targetDayNumber = dayNumbers[dayName];
+            if (targetDayNumber === undefined) return null;
+            
+            const daysUntilTarget = (targetDayNumber - today.getDay() + 7) % 7;
+            const targetDate = new Date(today.getTime() + (daysUntilTarget || 7) * 24 * 60 * 60 * 1000);
+            
+            return targetDate;
+        }
+
+        async function generateBookingConfirmation() {
+            const slotDate = new Date(bookingState.selectedSlot.start_iso);
+            const dayName = slotDate.toLocaleDateString('he-IL', {weekday: 'long'});
+            const date = slotDate.toLocaleDateString('he-IL');
+            const time = slotDate.toLocaleTimeString('he-IL', {hour: '2-digit', minute: '2-digit'});
+            
+            const emailText = bookingState.customerEmail ? `מייל: ${bookingState.customerEmail}` : 'ללא מייל';
+            
+            return `בואו נוודא שהכל נכון:
+            
+📅 תאריך: ${dayName}, ${date}
+⏰ שעה: ${time}
+👨‍💼 מטפל: ${bookingState.selectedStaff.name}
+👤 שם: ${bookingState.customerName}
+📞 טלפון: ${bookingState.customerPhone}
+📧 ${emailText}
+
+האם הפרטים נכונים ואתם רוצים לאשר את התור? תגידו "כן" לאישור או "לא" לביטול.`;
+        }
+
+        async function completeBooking() {
+            try {
+                const response = await fetch('/api/shops/1/book', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        customer_name: bookingState.customerName,
+                        customer_phone: bookingState.customerPhone,
+                        customer_email: bookingState.customerEmail,
+                        start_iso: bookingState.selectedSlot.start_iso,
+                        barber_id: bookingState.selectedStaff.id
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    const slotDate = new Date(bookingState.selectedSlot.start_iso);
+                    const dayName = slotDate.toLocaleDateString('he-IL', {weekday: 'long'});
+                    const date = slotDate.toLocaleDateString('he-IL');
+                    const time = slotDate.toLocaleTimeString('he-IL', {hour: '2-digit', minute: '2-digit'});
+                    
+                    resetBookingState();
+                    
+                    return `🎉 מעולה! התור נקבע בהצלחה!
+
+📅 ${dayName}, ${date} בשעה ${time}
+👨‍💼 מטפל: ${bookingState.selectedStaff.name}
+👤 ${bookingState.customerName}
+📞 ${bookingState.customerPhone}
+מספר תור: ${result.bookingId}
+
+תקבלו אישור במייל ו/או ווטסאפ. תזכורת תישלח 24 שעות לפני התור. תודה רבה!`;
+                } else {
+                    resetBookingState();
+                    return `😔 מצטער, הייתה בעיה בקביעת התור: ${result.error}. בואו ננסה שוב או תתקשרו ישירות למספרה.`;
+                }
+            } catch (error) {
+                console.error('Booking error:', error);
+                resetBookingState();
+                return 'מצטער, הייתה בעיה טכנית בקביעת התור. בואו ננסה שוב בעוד רגע או תתקשרו ישירות.';
+            }
+        }
+
+        function formatPhoneNumber(phone) {
+            // Clean and format phone number
+            const cleaned = phone.replace(/[\s\-]/g, '');
+            if (cleaned.startsWith('0')) {
+                return '+972-' + cleaned.substring(1);
+            } else if (cleaned.startsWith('972')) {
+                return '+' + cleaned;
+            } else if (cleaned.startsWith('+972')) {
+                return cleaned;
+            }
+            return '+972-' + cleaned;
+        }
+
+        function resetBookingState() {
+            bookingState = {
+                active: false,
+                step: 'none',
+                selectedSlot: null,
+                selectedStaff: null,
+                availableStaff: [],
+                alternativeSlots: [],
+                requestedDay: null,
+                customerName: '',
+                customerPhone: '',
+                customerEmail: ''
+            };
+            updateBookingIndicator();
+        }
+
+        // פונקציה לחילוץ נתוני הזמנה מההודעה הקולית
+        function extractBookingDataFromSpeech(message) {
+            console.log('🔍 Extracting booking data from speech:', message);
+            
+            const data = {
+                barberName: null,
+                date: null,
+                time: null,
+                customerName: null,
+                phone: null
+            };
+            
+            const lowerMsg = message.toLowerCase();
+            
+            // חילוץ שם עובד
+            if (lowerMsg.includes('ברוך')) {
+                data.barberName = 'ברוך לוי';
+            } else if (lowerMsg.includes('אלעד')) {
+                data.barberName = 'אלעד';
+            } else if (lowerMsg.includes('מיכל')) {
+                data.barberName = 'מיכל';
+            } else if (lowerMsg.includes('שרה')) {
+                data.barberName = 'שרה';
+            }
+            
+            // חילוץ תאריך
+            const dateMatches = message.match(/ב\s*(\d{1,2}[./]\d{1,2}[./]\d{2,4})/);
+            if (dateMatches) {
+                data.date = dateMatches[1];
+                const dateParts = data.date.split(/[./]/);
+                if (dateParts.length === 3) {
+                    const day = dateParts[0].padStart(2, '0');
+                    const month = dateParts[1].padStart(2, '0');
+                    let year = dateParts[2];
+                    if (year.length === 2) {
+                        year = '20' + year;
+                    }
+                    data.date = `${year}-${month}-${day}`;
+                }
+            }
+            
+            // חילוץ שעה
+            const timeMatches = message.match(/בשעה\s*(\d{1,2}[:.]\d{2})/);
+            if (timeMatches) {
+                data.time = timeMatches[1].replace('.', ':');
+            }
+            
+            // חילוץ שם הלקוח
+            const nameMatches = message.match(/שמי\s+([א-ת\s]+?)(?:\s+\d|\s*$)/);
+            if (nameMatches) {
+                data.customerName = nameMatches[1].trim();
+            }
+            
+            // חילוץ מספר טלפון
+            const phoneMatches = message.match(/(\d{6,10})/);
+            if (phoneMatches) {
+                data.phone = phoneMatches[1];
+                if (data.phone.length === 9 && !data.phone.startsWith('0')) {
+                    data.phone = '0' + data.phone;
+                } else if (data.phone.length === 6) {
+                    data.phone = '05' + data.phone;
+                }
+            }
+            
+            console.log('📋 Extracted voice data:', data);
+            return data;
+        }
+
+        function updateBookingIndicator() {
+            const indicator = document.getElementById('bookingIndicator');
+            const stepText = document.getElementById('bookingStep');
+            
+            if (bookingState.active) {
+                indicator.style.display = 'block';
+                
+                switch (bookingState.step) {
+                    case 'staff_selection':
+                        stepText.textContent = 'בחירת מטפל';
+                        break;
+                    case 'alternative_selection':
+                        stepText.textContent = 'בחירת שעה אחרת';
+                        break;
+                    case 'slot_selected':
+                        stepText.textContent = 'אישור תור';
+                        break;
+                    case 'name':
+                        stepText.textContent = 'קבלת שם';
+                        break;
+                    case 'phone':
+                        stepText.textContent = 'קבלת טלפון';
+                        break;
+                    case 'email':
+                        stepText.textContent = 'קבלת מייל';
+                        break;
+                    case 'confirm':
+                        stepText.textContent = 'אישור סופי';
+                        break;
+                    default:
+                        stepText.textContent = 'בתהליך';
+                }
+            } else {
+                indicator.style.display = 'none';
+            }
+        }
+
+        function getNextDayOfWeek(date, dayOfWeek) {
+            const resultDate = new Date(date.getTime());
+            resultDate.setDate(date.getDate() + (7 + dayOfWeek - date.getDay()) % 7);
+            if (resultDate.getTime() === date.getTime()) {
+                resultDate.setDate(resultDate.getDate() + 7);
+            }
+            return resultDate;
+        }
+
+        function generateAIResponse(message) {
+            const msg = message.toLowerCase();
+            
+            // Simple keyword-based responses (later we'll connect to real AI)
+            if (msg.includes('תור') || msg.includes('זמן') || msg.includes('קבע')) {
+                return 'בוודאי! אני יכול לעזור לכם לקבוע תור. באיזה תאריך ושעה אתם מעוניינים? אנחנו פתוחים בימים א-ה מ-9:00 עד 17:00.';
+            }
+            
+            if (msg.includes('שעות') || msg.includes('פתוח') || msg.includes('סגור')) {
+                return 'אנחנו פתוחים בימים ראשון עד חמישי, בשעות 9:00 עד 17:00. בימי שישי ושבת אנחנו סגורים.';
+            }
+            
+            if (msg.includes('מחיר') || msg.includes('כסף') || msg.includes('עלות')) {
+                return 'המחירים שלנו משתנים בהתאם לסוג השירות. תספורת רגילה עולה 50 שקל, תספורת + זקן 70 שקל. לפרטים נוספים צרו קשר!';
+            }
+            
+            if (msg.includes('ביטול') || msg.includes('בטל')) {
+                return 'כדי לבטל תור, אתם יכולים להתקשר אלינו או לבטל דרך הממשק הניהולי. אנא בטלו לפחות 24 שעות מראש.';
+            }
+            
+            if (msg.includes('כתובת') || msg.includes('מיקום') || msg.includes('איפה')) {
+                return 'אנחנו נמצאים ברחוב הראשי 123, תל אביב. יש חניה בסביבה ותחבורה ציבורית נוחה.';
+            }
+            
+            if (msg.includes('שלום') || msg.includes('היי') || msg.includes('בוקר טוב')) {
+                return 'שלום וברוכים הבאים! איך אני יכול לעזור לכם היום? אני כאן לעזור עם קביעת תורים, מידע על שעות פתיחה ועוד!';
+            }
+            
+            // Default response
+            return 'מעניין! אני לא בטוח שהבנתי לגמרי. אני יכול לעזור לכם עם קביעת תורים, מידע על שעות פתיחה, מחירים וביטול תורים. על מה תרצו לשמוע?';
+        }
+
+        function quickMessage(message) {
+            addMessage(message, 'user');
+            processUserMessage(message);
+        }
+
+        function clearChat() {
+            const messagesDiv = document.getElementById('chatMessages');
+            messagesDiv.innerHTML = `
+                <div class="message ai-message">
+                    <strong>🤖 עוזר חכם:</strong><br>
+                    שלום! אני כאן לעזור לכם לקבוע תורים ולענות על שאלות.<br>
+                    לחצו על הכפתור ותתחילו לדבר איתי! 🎤
+                </div>
+            `;
+        }
+
+        // Welcome message
+        setTimeout(() => {
+            speak('שלום וברוכים הבאים! אני העוזר החכם שלכם. איך אני יכול לעזור היום?');
+        }, 1000);
+    </script>
+</body>
+</html>
