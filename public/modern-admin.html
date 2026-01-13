@@ -639,6 +639,30 @@
             text-align: center;
             margin-bottom: 1rem;
         }
+        
+        .btn-delete {
+            background: rgba(244, 67, 54, 0.1);
+            border: 1px solid rgba(244, 67, 54, 0.3);
+            color: #ff6b6b;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            margin-left: 0.5rem;
+        }
+        
+        .btn-delete:hover {
+            background: rgba(244, 67, 54, 0.2);
+            border-color: #ff6b6b;
+            transform: scale(1.05);
+        }
+        
+        .booking-item, .staff-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
     </style>
 </head>
 <body>
@@ -1303,9 +1327,9 @@
                 list.innerHTML = bookings.map(b => {
                     const date = new Date(b.start_iso || b.date);
                     return `
-                        <div class="booking-item">
+                        <div class="booking-item" style="display: flex; align-items: center; gap: 1rem;">
                             <div class="booking-avatar">${(b.customer_name || 'א')[0]}</div>
-                            <div class="booking-info">
+                            <div class="booking-info" style="flex: 1;">
                                 <div class="booking-name">${b.customer_name}</div>
                                 <div class="booking-details">${b.service_name || 'שירות'} • ${b.barber_name || 'צוות'}</div>
                             </div>
@@ -1314,6 +1338,7 @@
                                 <div class="date">${date.toLocaleDateString('he-IL')}</div>
                             </div>
                             <span class="booking-status ${b.status || 'confirmed'}">${b.status === 'cancelled' ? 'בוטל' : 'מאושר'}</span>
+                            <button class="btn-delete" onclick="deleteBooking(${b.id}, '${(b.customer_name || '').replace(/'/g, "\\'")}')" title="מחק תור">🗑️</button>
                         </div>
                     `;
                 }).join('');
@@ -1392,15 +1417,16 @@
                 }
                 
                 list.innerHTML = services.map(s => `
-                    <div class="booking-item">
+                    <div class="booking-item" style="display: flex; align-items: center; gap: 1rem;">
                         <div class="booking-avatar">💇</div>
-                        <div class="booking-info">
+                        <div class="booking-info" style="flex: 1;">
                             <div class="booking-name">${s.name}</div>
-                            <div class="booking-details">${s.duration || 30} דקות</div>
+                            <div class="booking-details">${s.duration_minutes || s.duration || 30} דקות</div>
                         </div>
                         <div class="booking-time">
-                            <div class="time">₪${s.price}</div>
+                            <div class="time">₪${s.price || 0}</div>
                         </div>
+                        <button class="btn-delete" onclick="deleteService(${s.id}, '${(s.name || '').replace(/'/g, "\\'")}')" title="מחק שירות">🗑️</button>
                     </div>
                 `).join('');
             } catch (e) {
@@ -1589,6 +1615,83 @@
                     document.getElementById('sidebar').classList.remove('open');
                 });
             });
+        }
+        
+        // Delete functions
+        async function deleteBooking(bookingId, customerName) {
+            if (!confirm(`האם אתה בטוח שברצונך למחוק את התור של ${customerName}?`)) {
+                return;
+            }
+            
+            try {
+                const res = await authFetch(`/api/bookings/${bookingId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!res) return;
+                
+                if (res.ok) {
+                    alert('✅ התור נמחק בהצלחה!');
+                    loadAllBookings();
+                } else {
+                    const error = await res.json();
+                    alert(`❌ שגיאה: ${error.error || 'לא ניתן למחוק את התור'}`);
+                }
+            } catch (e) {
+                console.error('Error deleting booking:', e);
+                alert('❌ שגיאה במחיקת התור');
+            }
+        }
+        
+        async function deleteStaff(barberId, staffName) {
+            if (!confirm(`האם אתה בטוח שברצונך למחוק את ${staffName}?`)) {
+                return;
+            }
+            
+            try {
+                const res = await authFetch(`/api/barbers/${barberId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!res) return;
+                
+                if (res.ok) {
+                    alert('✅ העובד נמחק בהצלחה!');
+                    loadAllStaff();
+                } else {
+                    const error = await res.json();
+                    alert(`❌ שגיאה: ${error.error || 'לא ניתן למחוק את העובד'}`);
+                }
+            } catch (e) {
+                console.error('Error deleting staff:', e);
+                alert('❌ שגיאה במחיקת העובד');
+            }
+        }
+        
+        async function deleteService(serviceId, serviceName) {
+            if (!confirm(`האם אתה בטוח שברצונך למחוק את השירות "${serviceName}"?`)) {
+                return;
+            }
+            
+            try {
+                // Note: Need to check if DELETE endpoint exists for services
+                const res = await authFetch(`/api/shops/${currentShopId}/services/${serviceId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!res) return;
+                
+                if (res.ok) {
+                    alert('✅ השירות נמחק בהצלחה!');
+                    loadServices();
+                } else {
+                    const error = await res.json();
+                    alert(`❌ שגיאה: ${error.error || 'לא ניתן למחוק את השירות'}`);
+                }
+            } catch (e) {
+                console.error('Error deleting service:', e);
+                alert('❌ שגיאה במחיקת השירות');
+            }
         }
         
         // Service Worker

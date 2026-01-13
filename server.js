@@ -1317,6 +1317,33 @@ app.post('/api/shops/:shopId/services', authenticateToken, (req, res) => {
   );
 });
 
+// Delete service - Protected
+app.delete('/api/shops/:shopId/services/:serviceId', authenticateToken, (req, res) => {
+  const { shopId, serviceId } = req.params;
+  
+  // Verify user has access to this shop
+  if (req.user.shop_id && req.user.shop_id != shopId) {
+    return res.status(403).json({ error: 'אין הרשאה לגשת לעסק זה' });
+  }
+  
+  // First check service shop_id to verify access
+  db.get('SELECT shop_id FROM services WHERE id = ?', [serviceId], (err, service) => {
+    if (err) return res.status(500).json({ error: err.message });
+    if (!service) return res.status(404).json({ error: 'Service not found' });
+    
+    // Verify user has access to this shop
+    if (req.user.shop_id && req.user.shop_id != service.shop_id) {
+      return res.status(403).json({ error: 'אין הרשאה למחוק שירות זה' });
+    }
+    
+    // Soft delete (set active = 0)
+    db.run('UPDATE services SET active = 0 WHERE id = ?', [serviceId], (err) => {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ success: true, message: 'Service deleted successfully' });
+    });
+  });
+});
+
 // --- Statistics APIs ---
 
 // Get comprehensive statistics
