@@ -1273,24 +1273,9 @@ app.get('/api/shops/:shopId/services', (req, res) => {
   db.all(`SELECT * FROM services WHERE shop_id = ? AND active = 1 ORDER BY name`, [shopId], (err, rows) => {
     if (err) return res.status(500).json({ error: err.message });
     
-    // If no services, create demo services
+    // Return services (no demo data - let users create their own)
     if (!rows || rows.length === 0) {
-      const demoServices = [
-        { name: 'תספורת גברים', description: 'תספורת מקצועית לגברים', duration_minutes: 30, price: 50, color: '#007cba' },
-        { name: 'תספורת נשים', description: 'תספורת מקצועית לנשים', duration_minutes: 45, price: 80, color: '#e91e63' },
-        { name: 'תספורת + זקן', description: 'תספורת ועיצוב זקן', duration_minutes: 45, price: 70, color: '#4caf50' },
-        { name: 'צביעת שיער', description: 'צביעת שיער מקצועית', duration_minutes: 90, price: 200, color: '#ff9800' },
-        { name: 'גילוח', description: 'גילוח מסורתי', duration_minutes: 20, price: 30, color: '#9c27b0' }
-      ];
-      
-      const stmt = db.prepare(`INSERT INTO services (shop_id, name, description, duration_minutes, price, color, active) VALUES (?, ?, ?, ?, ?, ?, 1)`);
-      demoServices.forEach(service => {
-        stmt.run([shopId, service.name, service.description, service.duration_minutes, service.price, service.color]);
-      });
-      stmt.finalize();
-      
-      // Return the demo services
-      res.json(demoServices.map((s, i) => ({ id: i + 1, ...s })));
+      res.json([]);
     } else {
       res.json(rows);
     }
