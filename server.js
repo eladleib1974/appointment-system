@@ -2,8 +2,8 @@
 require('dotenv').config();
 const express = require('express');
 const bodyParser = require('body-parser');
-const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
+const { initDatabase, query, get, run, db, dbType } = require('./db');
 const nodemailer = require('nodemailer');
 const cron = require('node-cron');
 const cors = require('cors');
@@ -113,8 +113,18 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/api/', apiLimiter);
 
 // --- DB setup ---
-const db = new sqlite3.Database('./booking.db');
-db.serialize(() => {
+// Database will be initialized by db.js module
+// Initialize database (supports both SQLite and PostgreSQL)
+initDatabase().then(() => {
+  console.log('✅ Database initialized successfully');
+}).catch(err => {
+  console.error('❌ Database initialization failed:', err);
+  process.exit(1);
+});
+
+// Note: Tables are now created in db.js
+// Keeping old table definitions for reference (will be removed)
+/*
   db.run(`CREATE TABLE IF NOT EXISTS shops (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT,
@@ -242,6 +252,7 @@ db.serialize(() => {
     FOREIGN KEY (shop_id) REFERENCES shops (id)
   )`);
 });
+*/
 
 // --- Security: Authentication Middleware ---
 function authenticateToken(req, res, next) {
@@ -978,7 +989,7 @@ app.get('/api/shops/:shopId/bookings', (req, res) => {
   });
 });
 
-// cancel booking (admin) - Protected
+// delete booking (admin) - Protected
 app.delete('/api/bookings/:bookingId', authenticateToken, async (req, res) => {
   const { bookingId } = req.params;
   
@@ -989,11 +1000,11 @@ app.delete('/api/bookings/:bookingId', authenticateToken, async (req, res) => {
     
     // Verify user has access to this shop
     if (req.user.shop_id && req.user.shop_id != booking.shop_id) {
-      return res.status(403).json({ error: 'אין הרשאה לבטל תור זה' });
+      return res.status(403).json({ error: 'אין הרשאה למחוק תור זה' });
     }
     
-    // Update status to cancelled
-    db.run('UPDATE bookings SET status = "cancelled" WHERE id = ?', [bookingId], async function(err) {
+    // Delete the booking completely
+    db.run('DELETE FROM bookings WHERE id = ?', [bookingId], async function(err) {
       if (err) return res.status(500).json({ error: err.message });
       
       // Send cancellation notification
@@ -1018,7 +1029,9 @@ app.delete('/api/bookings/:bookingId', authenticateToken, async (req, res) => {
 
       const emailSubject = '❌ ביטול תור - מערכת הזמנות';
       
-      // Send notifications
+      // Send deletion notification (optional - you can remove this if you don't want to notify)
+      // Uncomment if you want to notify customers when their booking is deleted:
+      /*
       if (booking.customer_phone) {
         await sendWhatsAppMessage(booking.customer_phone, cancelMsg);
       }
@@ -1026,8 +1039,9 @@ app.delete('/api/bookings/:bookingId', authenticateToken, async (req, res) => {
       if (booking.customer_email) {
         await sendEmailMessage(booking.customer_email, emailSubject, cancelMsg);
       }
+      */
       
-      res.json({ message: 'Booking cancelled successfully' });
+      res.json({ message: 'Booking deleted successfully' });
     });
   });
 });
